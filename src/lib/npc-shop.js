@@ -196,7 +196,9 @@ export function obtainHint(items, what, { gameMode, cat, count = 1 } = {}) {
   // наверняка — только Desert Island у первого вылеченного жителя (вики Stranded; справочник: first)
   if (trade) {
     const lvl = trade.first ? ru` (есть у первого вылеченного жителя)` : trade.level > 1 ? ru` (бывает не у каждого жителя, с ${trade.level}-го уровня)` : ru` (бывает не у каждого жителя)`;
-    return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${lvl}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}` };
+    // обмена нет в таблице вики, а в её истории он заменил другую вещь (feature-facts villagerTrades was): цена — с той строки, не проверено
+    const was = trade.was ? ru`; цена — со старой строки вики (там ${nameOf(items, trade.was)}), проверь в меню обменов` : '';
+    return { kind: 'shop', text: ru`обменять у жителя (Villager) своего острова: ${trade.inputs.slice(0, 3).map(x => partOf(items, x)).join(', ')}${lvl}${alt ? ru`; по вики житель даёт сразу ${alt} — проверь в меню обменов` : ''}${was}` };
   }
   if (craft) return craftHint();
   if (forge) return forgeHint();

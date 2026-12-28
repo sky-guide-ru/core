@@ -1,5 +1,5 @@
 {
- "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника. | Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat с Common до Epic, которого нет в NEU (там только Epic → Legendary): три шага Uncommon, Rare, Epic сложены в один способ. С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary. | wiki.*.slayer — уровень Slayer, с которого питомца делают; perks: без него не работают и перки купленного питомца. Wisp Pet — страницы вики Wisp Pet (Crafting; Trivia: «without the proper Blaze Slayer level, its perks wouldn't activate») и Wisp Upgrade Stone (Blaze Slayer 3, 5 и 7), сверено 2026-12-26.",
+ "$comment": "Питомцы: факты, которых нет в рецептах NEU (вики hypixelskyblock.minecraft.wiki, сверено 12.12.2026): откуда берётся питомец без рецепта, какой цели отвечает NPC-продавец и моб-источник. Ключи целей — id справочника. | Питомцы и Kat, сверено с hypixelskyblock.minecraft.wiki 2026-12-12 (страницы Kat, Ghoul Pet, Tarantula Pet). katTaming — уровень Taming, без которого Kat не поднимает питомца до этой редкости (ключ — номер редкости в id: 1 Uncommon … 5 Mythic). katChains — подъём у Kat, которого нет в NEU (там только Epic → Legendary): у Ghoul и Tarantula три шага Uncommon, Rare, Epic сложены в один способ, у Megalodon — по шагу, чтобы у Uncommon и Rare был свой способ (вики Megalodon_Pet, Pet Sitting, сверено 2026-12-28). С патча 0.28 (01.12.2026) Ghoul и Tarantula падают Common, а не Epic/Legendary. | wiki.*.slayer — уровень Slayer, с которого питомца делают; perks: без него не работают и перки купленного питомца. Wisp Pet — страницы вики Wisp Pet (Crafting; Trivia: «without the proper Blaze Slayer level, its perks wouldn't activate») и Wisp Upgrade Stone (Blaze Slayer 3, 5 и 7), сверено 2026-12-26.",
  "commonOnly": {
   "$comment": "Питомцы, которые с 0.28 падают с мобов только Common (страница питомца, History 0.28, сверено 2026-12-25). Дроп редкостью выше со страниц мобов Stranded (их таблицы — до 0.28) поэтому не проверен: catalog/build.js помечает его unsure, и «не добыть» по нему не говорим. Enderman сюда не входит: по вики Enderman_Pet на Stranded Uncommon и Rare падают тоже.",
   "GHOUL": "вики Ghoul_Pet, 0.28: «Now only drops as Common»",
@@ -68,6 +68,48 @@
    "duration": 111600,
    "note": "3 шага у Kat: 50 000 + 1 Dark Queen's Soul (1 ч), 100 000 + 2 (6 ч), 250 000 + 4 (1 день); сверено с вики 23.12.2026",
    "src": "https://hypixelskyblock.minecraft.wiki/w/Tarantula_Pet#Kat_Caretaking_Costs"
+  },
+  {
+   "output": "MEGALODON;1",
+   "input": "MEGALODON;0",
+   "items": [
+    {
+     "id": "NURSE_SHARK_TOOTH",
+     "count": 16
+    }
+   ],
+   "coins": 50000,
+   "duration": 3600,
+   "note": "Kat: 50 000 + 16 Nurse Shark Tooth (1 ч); сверено с вики 28.12.2026",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Megalodon_Pet#Pet_Sitting"
+  },
+  {
+   "output": "MEGALODON;2",
+   "input": "MEGALODON;1",
+   "items": [
+    {
+     "id": "BLUE_SHARK_TOOTH",
+     "count": 16
+    }
+   ],
+   "coins": 100000,
+   "duration": 21600,
+   "note": "Kat: 100 000 + 16 Blue Shark Tooth (6 ч); сверено с вики 28.12.2026",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Megalodon_Pet#Pet_Sitting"
+  },
+  {
+   "output": "MEGALODON;3",
+   "input": "MEGALODON;2",
+   "items": [
+    {
+     "id": "TIGER_SHARK_TOOTH",
+     "count": 16
+    }
+   ],
+   "coins": 250000,
+   "duration": 86400,
+   "note": "Kat: 250 000 + 16 Tiger Shark Tooth (1 день); сверено с вики 28.12.2026",
+   "src": "https://hypixelskyblock.minecraft.wiki/w/Megalodon_Pet#Pet_Sitting"
   }
  ],
  "wiki": {

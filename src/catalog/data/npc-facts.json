@@ -1,5 +1,5 @@
 {
-  "$comment": "Факты NPC, которых нет в NEU (поля узла npc:<id>, только простые значения). Tia the Fairy: вики hypixelskyblock.minecraft.wiki/w/Fairy_Soul и /w/Tia_the_Fairy, сверено 2026-12-12. Узлы fairy_souls:* получают поле exchange → этот NPC. Oringo: вики /w/Traveling_Zoo и /w/Oringo, сверено 2026-12-12 — торгует только во время Traveling Zoo; event → у его npc_shop where: event:<id> и condition. strandedMenu: на профиле Stranded NPC вызывается на свой остров через SkyBlock Menu → Island NPCs, значение — условие вызова; NPC без поля в этом меню нет (вики /w/Stranded/NPCs, сверено 2026-12-23). Ещё там Banker (1k в Purse) и Bazaar (SkyBlock Level 7) — без своих узлов.",
+  "$comment": "Факты NPC, которых нет в NEU (поля узла npc:<id>, только простые значения). Tia the Fairy: вики hypixelskyblock.minecraft.wiki/w/Fairy_Soul и /w/Tia_the_Fairy, сверено 2026-12-12. Узлы fairy_souls:* получают поле exchange → этот NPC. Oringo: вики /w/Traveling_Zoo и /w/Oringo, сверено 2026-12-12 — торгует только во время Traveling Zoo; event → у его npc_shop where: event:<id> и condition. strandedMenu: на профиле Stranded NPC вызывается на свой остров через SkyBlock Menu → Island NPCs, значение — условие вызова; NPC без поля в этом меню нет (вики /w/Stranded/NPCs, сверено 2026-12-23). Ещё там Banker (1k в Purse) и Bazaar (SkyBlock Level 7) — без своих узлов. Crag (до 4.11.2025 — Kuudra Gatekeeper, вики /w/Crag, History): в NEU есть и он сам (CRAG_NPC, место как в вики), и старая запись KUUDRA_GATEKEEPER_NPC — её не трогаем, ссылки — на Crag; сверено 2026-12-28. Vargul the Unearthed и Tyashoi Alchemist: стоят и торгуют только во время Great Spook — раз в год около Хэллоуина, «about two weeks» в реальном октябре, в 2026 — с 14 октября по 2 ноября, 19 дней (вики /w/Great_Spook, /w/Vargul_the_Unearthed, /w/Tyashoi_Alchemist), сверено 2026-12-28. На Stranded их в Island NPCs нет, а в Hub режим не пускает (вики /w/Stranded/NPCs). Меню Vargul по вики открывается и командой /openvargulmenu, а с 31.10.2023 «can now be accessed on Stranded» (вики /w/Vargul_the_Unearthed, Interface и History): у нас на Stranded он пока закрыт, как и раньше, — вызова командой справочник не знает, в игре не проверено.",
   "TIA_THE_FAIRY_NPC": {
     "exchange": "Fairy Souls по 5 штук: за каждый обмен +10 SkyBlock XP",
     "soulsPerExchange": 5,
@@ -202,5 +202,15 @@
     "event": "stock_exchange",
     "condition": "только при мэре Diaz с перком Stock Exchange",
     "wiki": "https://hypixelskyblock.minecraft.wiki/w/Liz"
+  },
+  "VARGUL_NPC": {
+    "event": "great_spook",
+    "condition": "только в Great Spook (раз в год около Хэллоуина, две–три недели)",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Vargul_the_Unearthed"
+  },
+  "TYASHOI_ALCHEMIST_NPC": {
+    "event": "great_spook",
+    "condition": "только в Great Spook (раз в год около Хэллоуина, две–три недели)",
+    "wiki": "https://hypixelskyblock.minecraft.wiki/w/Tyashoi_Alchemist"
   }
 }

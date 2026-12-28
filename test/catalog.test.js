@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { buildCatalog, priceCard, createResolver, sourcesFor } from '../src/catalog/index.js';
 import { reqOf, obtainmentOf, fromHypixel } from '../src/catalog/sources/hypixel.js';
 import { familyRank } from '../src/catalog/nodes/upgrades.js';
-import { onlyIn } from '../src/catalog/modes.js';
+import { onlyIn, sourceOpen } from '../src/catalog/modes.js';
 import { doubtful } from '../src/catalog/modes.js';
+import { waysFor } from '../src/wiki/ways.js';
+import { obtainHint } from '../src/lib/npc-shop.js';
 
 // Мини-выборка в форме настоящих данных: Hypixel items/collections/skills, NEU (как src/neu.js parseItem), SkyHanni
 const hypixel = {
@@ -631,8 +633,10 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   const out = id => Object.values(c.sources).filter(s => s.output === id);
   // Megalodon с 0.28 не падает с Tiger Shark (drop-facts removed); запись SkyHanni «Fishing Festival» — дроп акулы, а не улов
   assert.ok(!out('MEGALODON;3').some(s => s.kind === 'drop' || s.kind === 'fishing'), JSON.stringify(out('MEGALODON;3')));
-  // Common с Great White Shark в NEU нет (только Epic и Legendary): строка вики не садится на Epic или Legendary
-  assert.ok(!out('MEGALODON;3').concat(out('MEGALODON;4')).some(s => s.from === 'wiki'));
+  // Common с Great White Shark в NEU нет (только Epic и Legendary): строка вики не садится на Epic или Legendary.
+  // Из вики у Epic только шаг Kat с Rare (pet-facts katChains), у Legendary — ничего
+  assert.deepEqual(out('MEGALODON;3').filter(s => s.from === 'wiki').map(s => [s.kind, s.inputs[0].id]), [['kat', 'MEGALODON;2']]);
+  assert.ok(!out('MEGALODON;4').some(s => s.from === 'wiki'));
   // способ Epic — из фактов (stage-facts: Common с Great White Shark, дальше Kat), сверенный и для Stranded
   assert.equal(out('MEGALODON;3').find(s => s.kind === 'obtainment' && s.from === 'facts')?.island, true);
   // Guardian с 2025 — награда Superpairs, а не улов (drop-facts removed)
@@ -641,6 +645,71 @@ test('питомцы 0.28 и мобы вики под именем NEU: убра
   assert.equal(out('SEA_LUMIES').find(s => s.kind === 'drop')?.by, 'WETWING_SC');
   assert.equal(out('ATTRIBUTE_SHARD_W;1').find(s => s.kind === 'hunt')?.by, 'WETWING_SC');
   assert.ok(!c.nodes['mob:WIKI_WETWING']);
+});
+
+test('разбор очереди 28.12 по вики: Megalodon у Kat по шагу, Vargul и Tyashoi Alchemist только в Great Spook, NPC событий на Stranded, Festive Sinker у жителя, Crag', () => {
+  const pet = (r, rarity) => neuItem(`MEGALODON;${r}`, 'Megalodon', { rarity });
+  const n = { items: new Map([
+    pet(0, 'COMMON'), pet(1, 'UNCOMMON'), pet(2, 'RARE'), pet(3, 'EPIC'),
+    neuItem('MEGALODON;4', 'Megalodon', { rarity: 'LEGENDARY', recipes: [{ type: 'katgrade', input: 'MEGALODON;3', output: 'MEGALODON;4', items: ['GREAT_WHITE_SHARK_TOOTH:8'], coins: 500000, time: 604800 }] }),
+    ...['NURSE', 'BLUE', 'TIGER', 'GREAT_WHITE'].map(t => neuItem(`${t}_SHARK_TOOTH`, `${t} Shark Tooth`)),
+    neuItem('DARK_CANDY', 'Dark Candy'), neuItem('SCARE_FRAGMENT', 'Scare Fragment'),
+    neuItem('VARGUL_NPC', 'Vargul', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'SCARE_FRAGMENT', cost: ['DARK_CANDY:10'] }] }),
+    neuItem('GREAT_SPOOK_SWORD', 'Great Spook Sword'), neuItem('ICE_HUNK', 'Ice Hunk'), neuItem('WHITE_GIFT', 'White Gift'), neuItem('RED_GIFT', 'Red Gift'),
+    neuItem('TYASHOI_ALCHEMIST_NPC', 'Tyashoi Alchemist', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'GREAT_SPOOK_SWORD', cost: ['DARK_CANDY:1'] }] }),
+    neuItem('FROZEN_ALEX_NPC', 'Frozen Alex', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'ICE_HUNK', cost: ['WHITE_GIFT:1'] }] }),
+    neuItem('EINARY_NPC', 'Einary', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'RED_GIFT', cost: ['WHITE_GIFT:1'] }] }),
+    neuItem('FESTIVE_SINKER', 'Festive Sinker'), neuItem('WINTER_ROD', 'Winter Rod'), neuItem('ENCHANTED_EMERALD', 'Enchanted Emerald'),
+    neuItem('SHERRY_NPC', 'Sherry', { island: 'winter', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'FESTIVE_SINKER', cost: ['SKYBLOCK_COIN:40000'] }] }),
+    neuItem('SPONGE', 'Sponge'), neuItem('FISH_MERCHANT_NPC', 'Fish Merchant', { island: 'hub', x: 1, y: 2, z: 3, recipes: [{ type: 'npc_shop', result: 'SPONGE', cost: ['SKYBLOCK_COIN:40'] }] }),
+  ]) };
+  const h = { items: [{ id: 'KUUDRA_FOLLOWER_RELIC', name: 'Kuudra Follower Relic', category: 'ACCESSORY', tier: 'LEGENDARY' }],
+    skills: { skills: { TAMING: { levels: [1, 5, 10, 20, 25].map(level => ({ level, unlocks: [] })) } } } };
+  const c = buildCatalog({ hypixel: h, neu: n, now: 1 });
+  const kat = id => Object.values(c.sources).filter(s => s.kind === 'kat' && s.output === id);
+  // вики Megalodon_Pet, Pet Sitting: у каждой редкости свой шаг Kat и свой уровень Taming — у Uncommon и Rare есть способ
+  for (const [r, tooth, coins, time, taming] of [[1, 'NURSE', 50000, 3600, 1], [2, 'BLUE', 100000, 21600, 5], [3, 'TIGER', 250000, 86400, 10]]) {
+    const [s, ...more] = kat(`MEGALODON;${r}`);
+    assert.equal(more.length, 0, `MEGALODON;${r}`);
+    assert.deepEqual(s.inputs, [{ id: `MEGALODON;${r - 1}`, count: 1 }, { id: `${tooth}_SHARK_TOOTH`, count: 16 }]);
+    assert.deepEqual([s.coins, s.duration, s.reqNode, s.from], [coins, time, `skill:taming:${taming}`, 'wiki']);
+  }
+  // Epic → Legendary есть в NEU: шаг вики его не дублирует
+  assert.deepEqual(kat('MEGALODON;4').map(s => [s.from, s.inputs.map(i => i.id).join()]), [['neu', 'MEGALODON;3,GREAT_WHITE_SHARK_TOOTH']]);
+  // часы Common — по оценке вики (stage-facts, как у Epic): ~130 ч, а не 4 ч общего правила дропа; Uncommon и Rare у Kat считаются от неё
+  assert.deepEqual([c.items['MEGALODON;0'].labels.path.how, c.items['MEGALODON;0'].labels.path.hours, c.items['MEGALODON;0'].labels.path.why], ['fact', 130, ['падает с Great White Shark (Fishing 24, Fishing Festival; 2,5%)', '~130 ч']]);
+  // у Epic остаётся сверенный путь целиком (stage-facts also): Common с Great White Shark и шаги Kat
+  assert.match(c.sources['obtainment:MEGALODON;3']?.text || '', /^Common падает с Great White Shark/);
+  // Vargul и Tyashoi Alchemist торгуют только во время Great Spook (вики Great_Spook, Vargul_the_Unearthed, Tyashoi_Alchemist)
+  const shop = id => Object.values(c.sources).find(s => s.kind === 'npc_shop' && s.output === id);
+  for (const id of ['SCARE_FRAGMENT', 'GREAT_SPOOK_SWORD']) {
+    assert.equal(shop(id).where, 'event:great_spook', id);
+    assert.equal(shop(id).condition, 'только в Great Spook (раз в год около Хэллоуина, две–три недели)', id);
+  }
+  assert.equal(onlyIn('great_spook'), 'только в Great Spook');
+  // магазин события на Stranded — там, где стоит NPC: Vargul, Tyashoi Alchemist и Frozen Alex в Island NPCs нет, Einary есть (вики Stranded/NPCs)
+  for (const [id, stranded] of [['SCARE_FRAGMENT', false], ['GREAT_SPOOK_SWORD', false], ['ICE_HUNK', false], ['RED_GIFT', true]]) {
+    assert.match(shop(id).where, /^event:/, id);
+    assert.equal(sourceOpen(shop(id), c, 'island'), stranded, id);
+    assert.equal(sourceOpen(shop(id), c, 'normal'), true, id);
+  }
+  // «Где взять» в вики говорит, когда NPC торгует, — тем же условием, что справочник; у обычного способа пометки нет
+  const way = (id, kind) => waysFor(id, c).find(w => w.kind === kind);
+  assert.deepEqual(way('SCARE_FRAGMENT', 'npc_shop').notes, ['Продаёт не всегда: только в Great Spook (раз в год около Хэллоуина, две–три недели).']);
+  assert.match(way('RED_GIFT', 'npc_shop').notes[0], /^Продаёт не всегда: только пока открыт Jerry's Workshop/);
+  assert.equal(way('MEGALODON;1', 'kat').notes, undefined);
+  assert.equal(way('SPONGE', 'npc_shop').notes, undefined);
+  // Festive Sinker: Sherry на Stranded не позвать (Winter Island закрыт), а жители по истории вики дают его вместо Winter Rod —
+  // способ есть, цена со строки Winter Rod, и это сказано (feature-facts villagerTrades was)
+  const tr = Object.values(c.sources).find(s => s.kind === 'trade' && s.output === 'FESTIVE_SINKER');
+  assert.deepEqual([tr.level, tr.was, tr.modes, tr.inputs], [3, 'WINTER_ROD', ['island'], [{ id: 'ENCHANTED_EMERALD', count: 5 }]]);
+  assert.deepEqual(sourcesFor('FESTIVE_SINKER', c, 'island').sources.map(s => s.kind), ['trade']);
+  assert.deepEqual(sourcesFor('FESTIVE_SINKER', c, 'normal').sources.map(s => s.kind), ['npc_shop']);
+  assert.match(way('FESTIVE_SINKER', 'trade').notes[0], /^Только на Stranded, у жителя \(Villager\) своего острова\. Цена — со старой строки вики, где этот обмен давал Winter Rod: проверь в меню обменов\.$/);
+  assert.equal(obtainHint(n.items, 'FESTIVE_SINKER', { gameMode: 'island', cat: c }).text,
+    'обменять у жителя (Villager) своего острова: Enchanted Emerald ×5 (бывает не у каждого жителя, с 3-го уровня); цена — со старой строки вики (там Winter Rod), проверь в меню обменов');
+  // Kuudra Gatekeeper с ноября 2025 — Crag (вики Crag, History); в NEU есть и сам Crag (CRAG_NPC), старую запись не трогаем
+  assert.match(c.sources['obtainment:KUUDRA_FOLLOWER_RELIC']?.text || '', /^Crag \(раньше Kuudra Gatekeeper\) поднимает Kuudra Follower Artifact/);
 });
 
 test('слой фактов владельца применяется при сборке: ребро убрано, отчёт сохранён, остальное не тронуто', () => {

@@ -23,6 +23,13 @@ export const NEWS = [
     ],
   },
   {
+    id: '2026-12-28-wiki-ways', date: '2026-12-28', kind: 'fix', title: '«Где взять» в вики точнее',
+    items: [
+      'Товары Vargul, Oringo, Fear Mongerer и других NPC в [вики](wiki) — с пометкой, когда их купить.',
+      'Megalodon Uncommon и Rare: путь через Kat за Shark Tooth и монеты.',
+    ],
+  },
+  {
     id: '2026-12-28-privacy', date: '2026-12-28', kind: 'better', title: 'Чужие профили без слежки',
     items: [
       'Статус «в игре» и остров убраны с [главной](overview) и из [Рейтинга](top).',
