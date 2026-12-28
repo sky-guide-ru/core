@@ -6,6 +6,7 @@ import { essenceBuyCata } from './essence.js';
 import { dungeonReqKind } from './gear.js';
 import { prettyId } from '../names.js';
 import { searchItems } from '../items-ru/index.js';
+import { glossaryHits, glossaryText } from '../guides/glossary.js';
 
 const DUNGEON_REQ = { item: 'Только в Dungeons', convert: 'Только как Dungeon item (после превращения у Malik)', old: 'Только у старых копий Dungeon item (превратить больше нельзя)' };
 const strip = s => String(s ?? '').replace(/§./g, '');
@@ -208,4 +209,22 @@ export function why(cat, id, { gameMode, depth = 7 } = {}) {
   };
   walk(cat.items[id] ? `item:${id}` : id, 0, '', 1);
   return out.join('\n');
+}
+
+/**
+ * Что даёт механика: статьи словаря и до двух узлов справочника по запросу (с NPC обмена: Fairy Souls → Tia). Пустая строка — ничего нет.
+ * Так отвечают коннектор (/mcp, mechanic) и чат советчика. Здесь, а не в guides/glossary.js: словарь входит в публичный слой для браузера,
+ * а справочник — серверный.
+ */
+export function mechanicCard(cat, query, { edgeCap = 10 } = {}) {
+  const out = glossaryHits(query).map(glossaryText);
+  const nodes = cat && String(query || '').trim().length >= 2 ? resolve(cat, String(query), { limit: 3 }).filter(h => cat.nodes[h.id]) : [];
+  const seen = new Set();
+  for (const h of nodes.slice(0, 2)) {
+    out.push(factCard(cat, h.id, { edgeCap }));
+    // у узла есть NPC обмена (Fairy Souls → Tia): что он даёт — часть ответа о механике
+    const ex = cat.nodes[h.id]?.exchange;
+    if (ex && cat.nodes[ex] && !seen.has(ex)) { seen.add(ex); out.push(factCard(cat, ex, { edgeCap: 6 })); }
+  }
+  return out.join('\n\n');
 }

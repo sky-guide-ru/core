@@ -22,5 +22,7 @@
  "Подожди ответа на прошлый вопрос": "Wait for the answer to your previous question",
  "На сегодня вопросы закончились ({0} в день). Завтра снова можно спрашивать.": "No more questions today ({0} per day). You can ask again tomorrow.",
  "Не так быстро: следующий вопрос через {0} с": "Not so fast: next question in {0} s",
- "Цель можно убрать только со своего профиля": "The goal can only be removed from your own profile"
+ "Цель можно убрать только со своего профиля": "The goal can only be removed from your own profile",
+ "Разбор профиля на переделке: пока работает только чат.": "Profile review is being reworked: only the chat works for now.",
+ "разбор профиля на переделке": "profile review is being reworked"
 }

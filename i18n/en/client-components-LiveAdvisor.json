@@ -73,5 +73,10 @@
  "{0} Подсказки «Что делать» и гайды работают и без него.": "{0} The \"What to do\" tips and guides work without it.",
  "Живой советчик {0}: чтобы получать разбор профиля и задавать вопросы, добавь {1} в {2} (см. README).": "Live advisor {0}: to get a profile review and ask questions, add {1} to {2} (see README).",
  "Спроси советчика про свой профиль: почему застрял, на что копить, где взять предмет. Чат открывается кнопкой в углу.": "Ask the advisor about your profile: why you're stuck, what to save for, where to get an item. The chat opens with the button in the corner.",
- "{0} Цель": "{0} Goal"
+ "{0} Цель": "{0} Goal",
+ "смотрю механику": "checking a mechanic",
+ "смотрю требования": "checking requirements",
+ "смотрю класс": "checking the class",
+ "проверяю ответ": "checking the answer",
+ "Разбор профиля на переделке. Спроси советчика в чате: он отвечает по профилю и справочнику сайта.": "Profile review is being reworked. Ask the advisor in the chat: it answers from the profile and the site's reference."
 }

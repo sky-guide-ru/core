@@ -3,6 +3,7 @@
 import { SYSTEM_PROMPT, AUTO_INSTRUCTIONS, CHAT_INSTRUCTIONS, ADVICE_SCHEMA, LANG_EN } from './prompt.js';
 import { TOOLS } from './tools.js';
 import { addUsage } from './budget.js';
+import { issuesForModel, leftoverNote } from './check.js';
 import { tx } from '../../../i18n/msg.js';
 
 const FALLBACK_MODELS = new Set(['claude-sonnet-5-5', 'claude-opus-5-5']);
@@ -69,11 +70,18 @@ export async function requestAdvice(client, { model, digest, delta, effort = 'lo
   }
 }
 
+// Просьба переписать ответ, если проверка (check.js) нашла выдуманное
+const REVISE = {
+  ru: list => `Проверка сайта нашла в ответе места, которых нет в данных:\n${list}\nПерепиши ответ целиком: исправь эти места по сводке и ответам инструментов выше или убери их; если факта нет, так и скажи («в справочнике сайта этого нет»). Остальное оставь как было. Про проверку не пиши.`,
+  en: list => `The site's check found things in the answer that are not in the data:\n${list}\nRewrite the whole answer: fix them using the summary and tool results above, or remove them; if a fact is missing, say so ("the site's reference doesn't have this"). Keep the rest as it was. Don't mention the check.`,
+};
+
 /**
  * Вопрос в чате. history — прошлые пары [{ q, a }] (только текст), digest — сводка профиля.
- * @returns {Promise<{ answer: string, usage: Object, model: string, toolCalls: {name:string, input:Object}[], error?: string }>}
+ * check(answer) → замечания check.js: если есть, модель один раз переписывает ответ без инструментов, остаток помечается «не проверено».
+ * @returns {Promise<{ answer: string, usage: Object, model: string, toolCalls: {name:string, input:Object}[], audit?: { issues: string[], revised: boolean, left: string[] }, error?: string }>}
  */
-export async function askChat(client, { model, digest, history = [], question, handlers, effort = 'low', maxToolRounds = 2, maxTokens = 1200, onEvent, lang = 'ru' }) {
+export async function askChat(client, { model, digest, history = [], question, handlers, effort = 'low', maxToolRounds = 2, maxTokens = 1200, onEvent, lang = 'ru', check }) {
   const emit = ev => { try { onEvent?.(ev); } catch { /* сайт отключился — не страшно */ } };
   const messages = [];
   // Первое сообщение всегда начинается со сводки (точка кэша), дальше — последние пары вопрос/ответ
@@ -141,7 +149,30 @@ export async function askChat(client, { model, digest, history = [], question, h
         }
         if (!answer) return { answer: '', empty: true, usage, model: servedBy, toolCalls, error: 'Советчик не успел сформулировать ответ. Попробуй ещё раз или задай вопрос короче.' };
       }
-      return { answer: answer + (cut ? '…' : ''), usage, model: servedBy, toolCalls, ...(cut ? { error: 'Ответ обрезан по лимиту длины.' } : {}) };
+      // Проверка ответа: выдуманные предметы, статы, числа профиля. Один пересказ без инструментов, остаток — пометкой
+      let audit;
+      const issues = !cut && check ? safeCheck(check, answer) : [];
+      if (issues.length) {
+        audit = { issues: issues.map(i => i.text), revised: false, left: [] };
+        if (resp.content?.length && textOf(resp) === answer) {
+          emit({ type: 'tool', name: 'check_answer' });
+          const fix = await create(client, {
+            model, max_tokens: maxTokens, output_config: { effort },
+            system: systemFor(CHAT_INSTRUCTIONS, lang), tools: TOOLS, tool_choice: { type: 'none' },
+            messages: [...messages, { role: 'assistant', content: resp.content }, { role: 'user', content: (REVISE[lang] || REVISE.ru)(issuesForModel(issues)) }],
+          }, onEvent ? t => emit({ type: 'text', text: t }) : undefined).catch(() => null); // сбой пересказа — показываем первый ответ с пометкой
+          if (fix) {
+            usage = addUsage(usage, fix.usage || {});
+            servedBy = fix.model || servedBy;
+            const fixed = textOf(fix);
+            if (fixed && fix.stop_reason !== 'refusal' && fix.stop_reason !== 'max_tokens') { answer = fixed; audit.revised = true; }
+          }
+        }
+        const left = audit.revised ? safeCheck(check, answer) : issues;
+        audit.left = left.map(i => i.text);
+        answer += leftoverNote(left, lang);
+      }
+      return { answer: answer + (cut ? '…' : ''), usage, model: servedBy, toolCalls, ...(audit ? { audit } : {}), ...(cut ? { error: 'Ответ обрезан по лимиту длины.' } : {}) };
     }
     // Выполняем все вызовы инструментов и возвращаем результаты одним сообщением
     messages.push({ role: 'assistant', content: resp.content });
@@ -154,7 +185,9 @@ export async function askChat(client, { model, digest, history = [], question, h
       try {
         const fn = handlers[b.name];
         if (!fn) throw new Error(tx`Нет инструмента ${b.name}`);
-        content = JSON.stringify(await fn(b.input || {}));
+        const r = await fn(b.input || {});
+        // mechanic и requirements отвечают готовым текстом — без JSON-кавычек и \n
+        content = typeof r === 'string' ? r : JSON.stringify(r);
       } catch (e) {
         content = String(e?.message || e);
         isError = true;
@@ -164,4 +197,9 @@ export async function askChat(client, { model, digest, history = [], question, h
     messages.push({ role: 'user', content: results });
   }
   return { answer: 'Не успел собрать ответ, попробуй переформулировать вопрос.', usage, model: servedBy, toolCalls };
+}
+
+/** Проверка не должна ронять ответ */
+function safeCheck(check, answer) {
+  try { return (check(answer) || []).filter(i => i?.text); } catch { return []; }
 }

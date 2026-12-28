@@ -5,6 +5,14 @@ import { allItems, compactItem, compareWeapons, cleanName, stripReforge, wornSta
 import { armorLoadouts, describeLoadout, dungeonLoadout, familiesLabel, SLOTS, SLOT_RU } from '../../advisor/lib/loadouts.js';
 import { tx } from '../../../i18n/msg.js';
 import { wikiItemBrief, wikiItemSearch, wikiWorldSearch, wikiWorldPage } from './wiki.js';
+import { resolve, why, nameOf, mechanicCard } from '../../catalog/fact.js';
+import { glossaryHits } from '../../guides/glossary.js';
+import { CLASS_GEAR, CLASS_PARTS } from '../../guides/combat/data.js';
+import { partTag } from '../../guides/dungeon-view.js';
+import { ACCESSORY_POWER_FACTS, abilityScalingOf } from '../../catalog/armor.js';
+import { CLASSES } from '../../items-ru/lib/glossary.js';
+import { itemStats } from '../../calc/stats.js';
+import { abilityHit } from '../../calc/damage.js';
 
 /** Порядок и текст определений фиксированы: они входят в кэшируемый префикс. */
 export const TOOLS = [
@@ -13,6 +21,24 @@ export const TOOLS = [
     description: 'Карточка предмета из вики сайта: редкость, этап игры, статы, способности, требования (с отметкой, хватает ли игроку), все способы получить по шагам (крафт с ингредиентами, дроп с шансом и мобом, сундуки Dungeons и Kuudra, NPC, The Forge), во что улучшается и где используется, цена. Принимает SkyBlock ID (HYPERION) или название на русском/английском («гиперион», «терма»).',
     strict: true,
     input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'ID или название предмета' } } },
+  },
+  {
+    name: 'mechanic',
+    description: 'Механика, бонус сета, перк, стат, валюта или термин SkyBlock: что это и как работает — из словаря подсказок и справочника сайта (Witherborn, Fairy Souls, Accessory Power, Ability Damage, мэр Paul). Чего тут нет, того нет в справочнике сайта.',
+    strict: true,
+    input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'Название механики, стата или термина: как в игре (английское) или по-русски' } } },
+  },
+  {
+    name: 'requirements',
+    description: 'Цепочка требований до дна по справочнику сайта: что нужно, чтобы получить предмет или попасть в место, на этаж, к боссу — требования (скиллы, коллекции, Slayer, Catacombs, HotM…), лучший способ добычи, ингредиенты и их способы, где моб или NPC, этап каждого звена. Учитывает режим профиля (Ironman и другие).',
+    strict: true,
+    input_schema: { type: 'object', additionalProperties: false, required: ['query'], properties: { query: { type: 'string', description: 'ID или название предмета, этажа, острова, босса' } } },
+  },
+  {
+    name: 'class_gear',
+    description: 'Класс Dungeons: уровни классов игрока и выбранный класс; оружие и броня класса от первого к лучшему, отдельные части (справочник сайта по гайдам классов вики); Accessory Power по этажам (совет гайдов); как сайт считает урон удара, стрелы и способности; оружие игрока для этого класса с оценкой урона. class — archer, berserk, mage, tank, healer или пустая строка (выбранный класс игрока).',
+    strict: true,
+    input_schema: { type: 'object', additionalProperties: false, required: ['class'], properties: { class: { type: 'string', enum: ['', 'archer', 'berserk', 'mage', 'tank', 'healer'] } } },
   },
   {
     name: 'get_price',
@@ -99,6 +125,7 @@ export const TOOLS = [
   },
 ];
 
+const cut = (t, n) => (t.length > n ? `${t.slice(0, n)}\n…(обрезано)` : t);
 const short = (s, n = 600) => { s = typeof s === 'string' ? s : JSON.stringify(s); return s.length > n ? s.slice(0, n) + '…' : s; };
 
 /**
@@ -182,6 +209,92 @@ export function makeToolHandlers(deps) {
       if (!cat) return { error: 'Справочник вики ещё собирается, попробуй через пару минут' };
       return wikiWorldPage(kind, id, cat) || { error: tx`В вики нет такой страницы: «${id}». Попробуй wiki_search.` };
     },
+    mechanic({ query }) {
+      const q = String(query || '').trim();
+      if (q.length < 2) return { error: 'Нужно хотя бы 2 символа' };
+      const parts = [mechanicCard(catalog(), q)];
+      // подсказки по тексту сайта (статы, мэры, reforges, острова…): то же объяснение, что видит игрок
+      let refs = null;
+      try { refs = deps.textRefs?.(q) || null; } catch { refs = null; }
+      const known = new Set(glossaryHits(q).map(({ key, g }) => String(g.title || key).toLowerCase()));
+      for (const r of Object.values(refs?.data || {})) {
+        if (r?.kind === 'item' && r.id) { parts.push(`## ${r.name || r.id} (предмет ${r.id})${r.hint ? `\n${r.hint}` : ''}\nКарточка предмета — get_item.`); continue; }
+        if (!r?.text || known.has(String(r.title || '').toLowerCase())) continue;
+        parts.push(`## ${r.title} (${r.kind || 'term'})\n${r.text}${r.items?.length ? `\nПредметы: ${r.items.join(', ')}` : ''}`);
+      }
+      const text = parts.filter(Boolean).join('\n\n');
+      if (!text) return `В справочнике сайта нет «${q}». Если это предмет — get_item, моб или NPC — wiki_search. Иначе скажи игроку, что в справочнике этого нет.`;
+      return cut(text, 3000);
+    },
+    requirements({ query }) {
+      const cat = catalog();
+      if (!cat) return { error: 'Справочник ещё собирается, попробуй через пару минут' };
+      const hits = resolve(cat, String(query || ''), { limit: 6 });
+      if (!hits.length) return `В справочнике сайта ничего не нашлось по «${query}». Попробуй английское название из игры или wiki_search.`;
+      const id = hits[0].id;
+      const mode = member()?.gameMode;
+      const other = hits.slice(1, 4).map(h => `${nameOf(cat, h.id)} (${h.id})`).join(', ');
+      return cut(`${why(cat, id, { gameMode: mode && mode !== 'normal' ? mode : undefined, depth: 5 })}${other ? `\n\nПохожие: ${other}` : ''}`, 3000);
+    },
+    class_gear({ class: asked }) {
+      const m = member();
+      const cat = catalog();
+      const d = m?.dungeons || {};
+      const sel = String(d.selectedClass || '').toLowerCase();
+      const cls = CLASS_GEAR[asked] ? asked : CLASS_GEAR[sel] ? sel : '';
+      const name = id => (cat ? nameOf(cat, id) : deps.itemName?.(id) || id);
+      const ownIds = new Set(m ? allItems(m).map(i => i.id) : []);
+      const player = m ? {
+        classes: Object.entries(CLASSES).map(([k, n]) => `${n} ${d.classes?.[k]?.level ?? '?'}`).join(', '),
+        selected: CLASSES[sel] || null, catacombs: d.catacombs?.level ?? null, accessoryPower: m.magicalPower ?? null,
+      } : null;
+      if (!cls) return { player, error: 'Класс не выбран: передай class (archer, berserk, mage, tank, healer)' };
+      const g = CLASS_GEAR[cls];
+      const ap = ACCESSORY_POWER_FACTS;
+      // статы игрока: лист Dungeons (с бонусом Catacombs у Dungeon item), без оружия — его статы добавляем к каждому оружию отдельно
+      const pw = deps.getAnalysis()?.power || {};
+      const sheet = pw.dungeon || pw.world || null;
+      const kinds = { archer: ['bow'], berserk: ['melee', 'hybrid'], tank: ['melee', 'hybrid'], mage: ['mage', 'hybrid'], healer: ['melee', 'hybrid', 'bow', 'mage'] }[cls];
+      const weapons = m ? compareWeapons(m, { value, catalog: cat }).weapons.filter(w => kinds.includes(w.kind)).slice(0, 6) : [];
+      const playerWeapons = weapons.map(w => {
+        const out = { name: w.name, id: w.id, where: w.where, kind: w.role };
+        if (w.estimate) out.hit = `удар ~${w.estimate.hit}, крит ~${w.estimate.crit} (оценка с надетой бронёй, без скиллов и питомца)`;
+        if (w.kind === 'mage' || w.kind === 'hybrid') {
+          const ab = (cat?.items?.[w.id]?.abilities || []).find(a => a.damage && a.button === 'right');
+          const scale = ab?.scaling ?? abilityScalingOf(w.id)?.scaling ?? null;
+          const own = allItems(m).find(i => i.id === w.id);
+          const ws = itemStats(own?.lore || []).dungeon;
+          const int = (sheet?.intelligence || 0) + (ws.intelligence || 0), ad = (sheet?.ability_damage || 0) + (ws.ability_damage || 0);
+          if (ab && scale != null) out.ability = `${ab.name}: ${ab.damage} × (1 + Intelligence/100 × ${scale}) × (1 + Ability Damage/100) ≈ ${abilityHit(ab.damage, int, scale, ad)} при Intelligence ${int} и Ability Damage ${ad}% (без бонусов класса и Blessings)`;
+          else if (scale != null) out.ability = `${abilityScalingOf(w.id)?.ability || 'способность'}: масштаб от Intelligence ${scale}; базового урона в справочнике нет`;
+          else out.ability = 'урона способности в справочнике нет';
+        }
+        return out;
+      });
+      return {
+        player,
+        class: CLASSES[cls],
+        about: g.note,
+        weapons: [...g.weapons].reverse().map(id => `${name(id)}${ownIds.has(id) ? ' ✓ есть' : ''}`).join(' → '),
+        armor: g.armor.map(([id, n, when]) => `${n} (${when})${ownIds.has(id) ? ' ✓ есть' : ''}`).join(' → '),
+        armorHint: g.armorHint || undefined,
+        armorAlt: g.armorAlt?.length ? g.armorAlt.map(([, n, when]) => `${n} (${when})`).join(', ') : undefined,
+        parts: (CLASS_PARTS[cls] || []).map(id => { const t = cat?.items?.[id] ? partTag(cat.items[id]) : ''; return `${name(id)}${t ? ` — ${t}` : ''}${ownIds.has(id) ? ' ✓ есть' : ''}`; }),
+        accessoryPower: {
+          floors: Object.entries(ap.floors).map(([f, n]) => `${f} ${n}`).join(', '),
+          weapons: Object.entries(ap.weapons).map(([id, n]) => `${name(id)} ${n}`).join(', '),
+          note: 'Совет гайдов вики, а не требование игры. Accessory Power до июля 2026 называлась Magical Power.',
+        },
+        damage: {
+          hit: 'Удар: (5 + Damage оружия) × (1 + Strength/100) × (1 + 0,04 × уровень Combat до 50 + чары + проценты брони и питомца); крит × (1 + Crit Damage/100)',
+          bow: 'Стрела: та же формула со статами лука; сайт считает одну стрелу за выстрел; лор вроде «Divides your Crit Chance by 4» делит шанс крита',
+          ability: 'Способность: база × (1 + Intelligence/100 × масштаб способности) × (1 + Ability Damage/100); Strength и Crit Damage в эту формулу не входят, Ferocity к магии не применяется',
+        },
+        stats: sheet ? { where: pw.dungeon ? 'в Dungeons' : 'вне Dungeons', strength: sheet.strength, critDamage: sheet.crit_damage, critChance: sheet.crit_chance, intelligence: sheet.intelligence, abilityDamage: sheet.ability_damage, health: sheet.health, defense: sheet.defense, note: 'примерно, без оружия, зелий и баффов' } : undefined,
+        playerWeapons,
+        source: 'Справочник сайта: оружие и броня классов по гайдам классов вики (как в гайде Dungeons → «Классы»); формулы урона — вики Damage Calculation.',
+      };
+    },
     get_price({ id }) {
       const key = findId(id);
       const p = deps.priceInfo?.(key);
@@ -221,14 +334,14 @@ export function makeToolHandlers(deps) {
         const dl = dungeonLoadout(m);
         const slots = armorLoadouts(m).map(describeLoadout).map(lo => ({
           slot: lo.slot, label: lo.label, equipped: lo.equipped || undefined,
-          wither: lo.wither ? tx`${lo.wither}/4 частей Wither${lo.mixed ? tx` вперемешку (${familiesLabel(lo.families)})` : ''}${lo.witherborn ? ', бонус Witherborn полный' : ''}` : undefined,
+          wither: lo.wither ? tx`${lo.wither}/4 частей Wither${lo.mixed ? tx` вперемешку (${familiesLabel(lo.families)})` : ''}` : undefined,
           pieces: lo.items.map((it, i) => (it ? { part: SLOT_RU[SLOTS[i]], ...compactItem({ ...it, where: lo.label }, { value }) } : { part: SLOT_RU[SLOTS[i]], empty: true })),
         }));
         if (!slots.length) return { note: 'Wardrobe пуст или закрыт в настройках API' };
         return {
           slots,
           dungeonSet: dl ? dl.label : null,
-          note: 'Номера слотов как в игре. Necron/Storm/Maxor/Goldor/Wither делят один бонус Witherborn: смешанный сет из 4 частей Wither — полный сет.',
+          note: 'Номера слотов как в игре. Что даёт бонус Witherborn — инструмент mechanic; работает ли он, если смешать части разных семейств Wither, в справочнике сайта не подтверждено.',
         };
       }
       if (section === 'weapons') return cut(g.weapons);
@@ -240,7 +353,7 @@ export function makeToolHandlers(deps) {
     compare_weapons() {
       const m = member();
       if (!m) return { error: 'Профиль не загружен' };
-      return compareWeapons(m, { value });
+      return compareWeapons(m, { value, catalog: catalog() });
     },
     find_items({ query }) {
       const m = member();
