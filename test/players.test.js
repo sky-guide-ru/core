@@ -11,7 +11,7 @@ const NIGHTO = { uuid: 'c'.repeat(32), name: 'Nightowl' };
 const prof = (id, name, members, selected = false) => ({ profile_id: id, cute_name: name, selected, members: Object.fromEntries(members.map(u => [u, { profile: { last_save: 1 } }])) });
 const ZUCCHINI = prof('m1', 'Zucchini', [OWNER.uuid, NIGHTO.uuid], true);
 
-function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, snapshot, keepHistory } = {}) {
+function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, snapshot, keepHistory, historyFiles } = {}) {
   let now = 1_000_000;
   const calls = { profiles: [], garden: 0, museum: 0, mojang: 0, session: 0 };
   const owner = { player: OWNER, member: { profileName: 'Zucchini', profileId: 'm1' }, raw: { resp: { profiles: [ZUCCHINI, prof('o2', 'Kiwi', [OWNER.uuid])] }, at: now, profileId: 'm1', garden: { level: 15 }, museum: { members: { [OWNER.uuid]: { value: 1 }, [NIGHTO.uuid]: { value: 2 } } } } };
@@ -22,6 +22,7 @@ function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, 
     guildFor,
     snapshot,
     keepHistory,
+    historyFiles,
     api: {
       resolveUuid: async n => { calls.mojang++; const p = [FRND, NIGHTO].find(x => x.name.toLowerCase() === n.toLowerCase()); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
       resolveName: async uuid => { calls.session++; const p = [OWNER, FRND, NIGHTO].find(x => x.uuid === uuid); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
@@ -480,6 +481,24 @@ test('игрок без аккаунта на сайте: ни точек гра
   assert.deepEqual(v.history, [], 'без аккаунта график не копится');
   assert.deepEqual(v.feed, [], 'без аккаунта лента изменений не копится');
 });
+test('аккаунт удалили: лента и история уходят из памяти и с диска, владельца не трогаем', async () => {
+  let account = true; const removed = [];
+  const disk = { load: () => [], save: () => {}, removePlayer: uuid => { removed.push(uuid); return 2; } };
+  const { players, tick } = setup({ keepHistory: () => account, historyFiles: disk, snapshot: m => ({ t: 0, profile: m.profileName, skills: {}, slayers: {}, mp: 0, sb: 1, cata: 0, coins: 0 }) });
+  const v = await players.get({ player: 'Friend4ik', profile: '' });
+  assert.equal(v.history.length, 1);
+  assert.deepEqual(await players.forget('Friend4ik', { files: true }), { uuid: null, views: 0, files: 0 }, 'аккаунт ещё есть — ничего не трогаем');
+  account = false;
+  const r = await players.forget('friend4ik', { files: true });
+  assert.equal(r.views, 1); assert.equal(r.files, 2); assert.deepEqual(removed, [FRND.uuid]);
+  assert.deepEqual(v.history, []); assert.deepEqual(v.feed, []); assert.equal(v.historyKey, null);
+  tick(2 * 3600_000);
+  await players.get({ player: 'Friend4ik', profile: '' });
+  assert.deepEqual(v.history, [], 'и новых точек уже нет');
+  assert.equal((await players.forget(OWNER.name, { files: true })).files, 0, 'владельца не стираем');
+  assert.equal(removed.length, 1);
+});
+
 test('открытие профиля человеком берёт свежие данные, если сохранённым больше 10 минут', async () => {
   const { players, calls, tick } = setup();
   const P = { player: 'Friend4ik', profile: '' };
