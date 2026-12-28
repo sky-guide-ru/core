@@ -2,6 +2,13 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
+## 0.5.146
+Справочник: ошибки, найденные при разборе очереди 28.12, исправлены по вики.
+- neu.js `dropCopyLines`: из описаний NEU уходят абзацы одной копии вещи — кто нашёл, купил, получил или подарил (ник с рангом), номер копии (Edition), аукцион, место и очки в таблице события. Это 46 вещей (Kuudra Cavity, мементо городских проектов, призы Carnival и Bingo и др.); текст самой вещи и строка редкости остаются. Те же абзацы убраны из `items-ru/data/lore-ru.json` (44 описания пересобраны) и словаря `lore-dict` (43 записи).
+- pet-facts `katChains`: Megalodon у Kat по шагу (вики Megalodon_Pet, Pet Sitting) — Uncommon 50 000 + 16 Nurse Shark Tooth (1 ч), Rare 100 000 + 16 Blue Shark Tooth (6 ч), Epic 250 000 + 16 Tiger Shark Tooth (1 день); у Uncommon и Rare появился способ. stage-facts `MEGALODON;3` — `also`: сверенный путь целиком остаётся рядом с шагом Kat.
+- npc-facts: Vargul the Unearthed торгует только во время The Great Spook (`event: great_spook`, около двух недель в реальном октябре) — у 6 его товаров `where: event:great_spook`; `KUUDRA_GATEKEEPER_NPC` называется Crag (переименован в ноябре 2025, NEU держит старое имя), текст Kuudra Follower Relic — с Crag.
+- stat-facts: у Great Spook Sword нет базовых статов (+1 Damage и +1 Strength за Fear), +6 из описания NEU больше не стат и не спор.
+
 ## 0.5.145
 Правила Hypixel перед заявкой на Production-ключ:
 - market: номер лота аукциона (uuid) больше не лежит в записях Lowest BIN (`prices.bin`, `binVar`, ответ AH-списка). Он хранится отдельно (`prices.binLot`) и нужен только «Моим лотам» для сравнения; строки «Моих лотов» получают короткий хеш вместо uuid (`rowId`).

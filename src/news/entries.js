@@ -14,6 +14,14 @@
 
 export const NEWS = [
   {
+    id: '2026-12-28-wiki-ways', date: '2026-12-28', kind: 'fix', title: 'Вики: точнее «где взять» и статы',
+    items: [
+      'У Megalodon Uncommon и Rare в [вики](wiki) указано, где взять: шаги Kat за Shark Tooth и монеты.',
+      'Товары Vargul помечены: продаются только во время The Great Spook.',
+      'Great Spook Sword без базовых статов: Damage и Strength растут только от Fear.',
+    ],
+  },
+  {
     id: '2026-12-28-privacy', date: '2026-12-28', kind: 'better', title: 'Чужие профили без слежки',
     items: [
       'Статус «в игре» и остров убраны с [главной](overview) и из [Рейтинга](top).',
