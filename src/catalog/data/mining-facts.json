@@ -113,6 +113,15 @@
     "paceSrc": "https://sky.coflnet.com/tasks/glacite-mineshafts, https://sky.coflnet.com/tasks/peridot-mining, https://sky.coflnet.com/tasks/onyx-mining, https://sky.coflnet.com/tasks/aquamarine-mining, https://sky.coflnet.com/tasks/citrine-mining",
     "src": "https://hypixelskyblock.minecraft.wiki/w/Glacite_Mineshafts"
   },
+  "kings": {
+    "src": ["https://hypixelskyblock.minecraft.wiki/w/King", "https://hypixelskyblock.minecraft.wiki/w/King_Talisman", "https://github.com/hannibal002/SkyHanni/pull/4617"],
+    "checked": "2026-12-28",
+    "reward": "KING_TALISMAN",
+    "names": ["Brammor", "Emkam", "Redros", "Erren", "Thormyr", "Emmor", "Grandan"],
+    "island": "mining_3", "zone": "Royal Palace", "x": 129, "y": 196, "z": 194,
+    "firstOfMonth": 6,
+    "note": "Семь Dwarven Kings: names — порядок мест за столом (вики King), король меняется каждый день SkyBlock (20 минут). King Talisman — за разговор со всеми семью, с каждым — пока король он (вики King_Talisman). firstOfMonth — номер в names у короля 1-го числа: каждый месяц начинается с него, дальше по порядку (мод SkyHanni, PR 4617: «day + 5 % 7, each month starts on same day»; на вики начала круга нет). После 31-го числа (Emkam) круг поэтому перескакивает на Grandan. x, y, z — точка King из SkyHanni (poi:DWARVEN_MINES:540), вики даёт 129.5 196 196.5. С кем игрок уже говорил, Hypixel не отдаёт: в ответе profiles таких полей нет (28.12.2026)."
+  },
   "nucleus": {
     "src": "https://hypixelskyblock.minecraft.wiki/w/Crystal_Nucleus",
     "checked": "2026-12-23",
