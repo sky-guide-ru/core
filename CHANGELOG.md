@@ -2,7 +2,7 @@
 
 Правила номеров — [CONTRIBUTING.md](CONTRIBUTING.md#версии).
 
-## 0.5.146
+## 0.5.147
 Справочник: ошибки, найденные при разборе очереди 28.12, исправлены по вики.
 - neu.js `dropCopyLines`: из описаний NEU уходят абзацы одной копии вещи — кто нашёл, купил, получил или подарил (ник с рангом), номер копии (Edition), аукцион, место и очки в таблице события. `COPY_ITEM` — то же там, где копию узнают только по самой вещи: ник без ранга в Letter of Recommendation (вырезаются только слова с ним) и Damage/Strength у Great Spook Sword (по +1 за Fear владельца). Всего 48 вещей; текст самой вещи, его пустые строки и строка редкости остаются. В `items-ru/data/lore-ru.json` 46 описаний пересобраны так, как их собирает сайт (названия статов и редкостей — по-английски), в `lore-dict` 44 записи убраны, одна (Letter of Recommendation) — без ника.
 - pet-facts `katChains`: Megalodon у Kat по шагу (вики Megalodon_Pet, Pet Sitting) — Uncommon 50 000 + 16 Nurse Shark Tooth (1 ч), Rare 100 000 + 16 Blue Shark Tooth (6 ч), Epic 250 000 + 16 Tiger Shark Tooth (1 день); у Uncommon и Rare появился способ. stage-facts: `MEGALODON;3` — `also` (сверенный путь целиком остаётся рядом с шагом Kat), `MEGALODON;0` — 130 ч по той же оценке вики, что у Epic (общее правило дропа давало 4 ч, и столько же получили бы Uncommon и Rare), с текстом пути; этап Common, Uncommon и Rare — Late.
@@ -12,6 +12,11 @@
 - feature-facts `villagerTrades`: Festive Sinker у жителя Stranded (5 Enchanted Emerald, уровень 3, `was: WINTER_ROD`). Winter Rod убран из игры 12.03.2025, Sherry продаёт Festive Sinker вместо него, а в истории Stranded 18.03.2025 обмен жителя Winter Rod заменён на Festive Sinker (вики Winter_Rod, Sherry, Stranded); таблица обменов вики не обновлена — цена и уровень со строки Winter Rod. `applyVillagerTrades` передаёт `was`, и «Где взять» в вики и подсказка Stranded (`lib/npc-shop.js`) говорят, что цену надо проверить в меню обменов.
 - stage-facts: «как поднять» Kuudra Follower Artifact называет Crag (до 4.11.2025 — Kuudra Gatekeeper, вики Crag, History). В NEU есть и нынешний Crag (`CRAG_NPC`), и старая запись `KUUDRA_GATEKEEPER_NPC` — её не трогаем.
 - stat-facts: у Great Spook Sword нет базовых статов (+1 Damage и +1 Strength за Fear).
+
+## 0.5.146
+- players: `forget(name, { files })` — аккаунт удалён или переименован: лента и история игрока уходят из памяти, при удалении ещё и файлы истории этого игрока (`history.removePlayer(uuid)`). Владельца и игрока с живым аккаунтом не трогает, ник → uuid без Hypixel.
+- history: `createHistoryFiles().removePlayer(uuid)` стирает только `${uuid}_*.json`.
+- news: в записи «Чужие профили без слежки» уточнено, что графики есть у аккаунтов сайта с паролем, а не у входа через Discord.
 
 ## 0.5.145
 Правила Hypixel перед заявкой на Production-ключ:
