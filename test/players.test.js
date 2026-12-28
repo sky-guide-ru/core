@@ -11,7 +11,7 @@ const NIGHTO = { uuid: 'c'.repeat(32), name: 'Nightowl' };
 const prof = (id, name, members, selected = false) => ({ profile_id: id, cute_name: name, selected, members: Object.fromEntries(members.map(u => [u, { profile: { last_save: 1 } }])) });
 const ZUCCHINI = prof('m1', 'Zucchini', [OWNER.uuid, NIGHTO.uuid], true);
 
-function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, snapshot } = {}) {
+function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, snapshot, keepHistory } = {}) {
   let now = 1_000_000;
   const calls = { profiles: [], garden: 0, museum: 0, mojang: 0, session: 0 };
   const owner = { player: OWNER, member: { profileName: 'Zucchini', profileId: 'm1' }, raw: { resp: { profiles: [ZUCCHINI, prof('o2', 'Kiwi', [OWNER.uuid])] }, at: now, profileId: 'm1', garden: { level: 15 }, museum: { members: { [OWNER.uuid]: { value: 1 }, [NIGHTO.uuid]: { value: 2 } } } } };
@@ -21,6 +21,7 @@ function setup({ budgetUsed = 0, ttlMs = 180_000, failNighto = false, guildFor, 
     ttlMs,
     guildFor,
     snapshot,
+    keepHistory,
     api: {
       resolveUuid: async n => { calls.mojang++; const p = [FRND, NIGHTO].find(x => x.name.toLowerCase() === n.toLowerCase()); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
       resolveName: async uuid => { calls.session++; const p = [OWNER, FRND, NIGHTO].find(x => x.uuid === uuid); if (!p) { const e = new Error('nf'); e.status = 404; throw e; } return p; },
@@ -394,7 +395,6 @@ test('тихий запрос после вытеснения из памяти:
   const players = createPlayers({
     owner: () => ({ player: OWNER, member: null, raw: null }),
     clock: () => now, maxViews: 60,
-    statusFor: async () => { calls.status++; return null; },
     rankFor: async () => { calls.rank++; return null; },
     guildFor: async (u, { allowFetch = true } = {}) => { if (allowFetch) calls.guild++; return null; },
     api: {
@@ -424,7 +424,6 @@ test('тихий запрос из кэша на диске: профиль со
   const players = createPlayers({
     owner: () => ({ player: OWNER, member: null, raw: null }), clock: () => 1_000_000,
     diskCache: { get: (k, maxAge = Infinity) => { const d = store.get(k); return d && 1_000_000 - d.at <= maxAge ? d : null; }, set: () => {} },
-    statusFor: async () => { calls.status++; return null; },
     rankFor: async () => { calls.rank++; return null; },
     guildFor: async (u, { allowFetch = true } = {}) => { if (allowFetch) calls.guild++; return null; },
     bingoFor: async () => { calls.bingo++; return null; },
@@ -451,10 +450,10 @@ test('после перезапуска (пустая память, кэша н�
 });
 
 test('точка графика — только при новых данных Hypixel и со временем этих данных', async () => {
-  const { players, calls, tick } = setup({ snapshot: m => ({ t: 0, profile: m.profileName, skills: {}, slayers: {}, mp: 0, sb: 1, cata: 0, coins: 0 }) });
+  const { players, calls, tick } = setup({ keepHistory: () => true, snapshot: m => ({ t: 0, profile: m.profileName, skills: {}, slayers: {}, mp: 0, sb: 1, cata: 0, coins: 0 }) });
   const P = { player: 'Friend4ik', profile: '' };
   const v = await players.get(P);
-  assert.equal(v.history.length, 1, 'первые данные — точка');
+  assert.equal(v.history.length, 1, 'первые данные — точка (у игрока есть аккаунт на сайте)');
   const t0 = v.history[0].t;
   tick(5 * 60_000);
   await players.get(P, { open: false });
@@ -467,6 +466,19 @@ test('точка графика — только при новых данных 
   assert.equal(calls.profiles.length, 2);
   assert.equal(v.history.length, 2, 'открыли — новые данные, новая точка');
   assert.equal(v.history[1].t - t0, 5 * 60_000 + 2 * 3600_000, 'время точки — время ответа Hypixel');
+});
+test('игрок без аккаунта на сайте: ни точек графика, ни ленты изменений, даже в памяти', async () => {
+  let sb = 1;
+  const { players, calls, tick } = setup({ keepHistory: () => false, snapshot: m => ({ t: 0, profile: m.profileName, skills: {}, slayers: {}, mp: 0, sb: sb++, cata: 0, coins: 0 }) });
+  const P = { player: 'Friend4ik', profile: '' };
+  const v = await players.get(P);
+  tick(2 * 3600_000);
+  await players.get(P);
+  tick(2 * 3600_000);
+  await players.get(P);
+  assert.equal(calls.profiles.length, 3, 'данные приходили трижды');
+  assert.deepEqual(v.history, [], 'без аккаунта график не копится');
+  assert.deepEqual(v.feed, [], 'без аккаунта лента изменений не копится');
 });
 test('открытие профиля человеком берёт свежие данные, если сохранённым больше 10 минут', async () => {
   const { players, calls, tick } = setup();

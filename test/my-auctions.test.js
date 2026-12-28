@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { listingStatus, myListings, createBidIndex, myBids, auctionsSummary } from '../src/market/my-auctions.js';
+import { listingStatus, myListings, createBidIndex, myBids, auctionsSummary, rowId as rid } from '../src/market/my-auctions.js';
 import { createPlayerAuctions } from '../src/player-auctions.js';
 
 const NOW = 1_800_000_000_000;
@@ -30,11 +30,12 @@ test('свои лоты: забрать сверху, чужие и забран
     uuid: ME, profileId: PROF, now: NOW,
     lowestOf: k => ({ A: { price: 100, second: 140, auction: 'mine1' }, B: { price: 120, second: 130, auction: 'x' } })[k],
   });
-  assert.deepEqual(rows.map(r => r.id), ['sold', 'exp', 'mine1', 'mine2']);
+  assert.deepEqual(rows.map(r => r.id), ['sold', 'exp', 'mine1', 'mine2'].map(rid));
+  assert.ok(!rows.some(r => ['sold', 'exp', 'mine1', 'mine2'].includes(r.id)), 'номер лота наружу не уходит');
   assert.equal(rows[0].coins, 1000);
-  const a = rows.find(r => r.id === 'mine1');
+  const a = rows.find(r => r.id === rid('mine1'));
   assert.equal(a.cheapest, true); assert.equal(a.next, 140);
-  const b = rows.find(r => r.id === 'mine2');
+  const b = rows.find(r => r.id === rid('mine2'));
   assert.equal(b.undercut, 60); assert.equal(b.lowest, 240); // за 2 шт.: 300 против 2×120
   const s = auctionsSummary(rows);
   assert.deepEqual([s.coins, s.sold, s.expired, s.active, s.undercut], [1000, 1, 1, 2, 1]);
@@ -49,7 +50,7 @@ test('ставки: лидер и перебитые, по профилю, за�
   idx.add({ uuid: 'x3', item_name: 'Old', end: NOW - 1, highest_bid_amount: 5, bin: false, bids: [{ bidder: ME, profile_id: PROF, amount: 5 }] });
   idx.add({ uuid: 'bin', bin: true, bids: [{ bidder: ME, amount: 1 }] });
   const rows = myBids(idx.get(ME), { profileId: PROF, now: NOW });
-  assert.deepEqual(rows.map(r => [r.id, r.status, r.mine, r.top]), [['x1', 'outbid', 100, 200], ['x2', 'leading', 300, 300]]);
+  assert.deepEqual(rows.map(r => [r.id, r.status, r.mine, r.top]), [[rid('x1'), 'outbid', 100, 200], [rid('x2'), 'leading', 300, 300]]);
   assert.equal(rows[0].key, 'JUJU_SHORTBOW');
   assert.equal(myBids(idx.get(ME), { profileId: 'другой', now: NOW }).length, 0);
 });

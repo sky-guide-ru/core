@@ -45,7 +45,7 @@ export function fixNick(n) {
  *   api?: { resolveUuid, resolveName, getProfiles, getGarden, getMuseum, keyedCallsRecent },
  *   parse?: { pickProfile, parseMember, parseGarden }, analyze?: (m) => Object,
  *   clock?: () => number, ttlMs?: number, friendBudget?: number, maxViews?: number, diskTtlMs?: number,
- *   keepHistory?: (name: string) => boolean,          // хранить историю игрока на диске (друзья с аккаунтом на сайте)
+ *   keepHistory?: (name: string) => boolean,          // у игрока есть аккаунт на сайте: лента и история (без него — ни в памяти, ни на диске)
  *   historyFiles?: { load(key), save(key, history) },  // server/history.js createHistoryFiles
  *   onUpdate?: (view) => void,                         // профиль обновился — сводка в рейтинг
  * }} o
@@ -226,8 +226,6 @@ export function createPlayers(o) {
     // Гильдия — параллельно с профилем; новый запрос только пока лимит ключа не на исходе (как у ранга)
     // quiet — сборка только из кэша (тихий запрос страницы): ни одного запроса в Hypixel, гильдия — из кэша, онлайна и ранга нет
     const guildP = o.guildFor ? o.guildFor(v.player.uuid, { allowFetch: !quiet && budgetLeft() > 10 }).catch(() => null) : null;
-    // Онлайн и остров (/status, кэш 2 минуты) — тоже лишний запрос: только пока лимит не на исходе
-    const statusP = o.statusFor && !quiet && budgetLeft() > 10 ? o.statusFor(v.player.uuid).catch(() => null) : null;
     // Ранг (/player) — тоже параллельно с профилем, а не после разбора: раньше запросы шли друг за другом,
     // и первое открытие нового игрока ждало их сумму (до 2–3 с)
     const rankP = o.rankFor && !quiet && budgetLeft() > 10 ? o.rankFor(v.player.uuid).catch(() => null) : null;
@@ -244,13 +242,12 @@ export function createPlayers(o) {
     const bingoP = o.bingoFor && !quiet && v.profiles.some(p => p.mode === 'bingo') && budgetLeft() > 10 ? o.bingoFor(v.player.uuid).catch(() => null) : null;
     const extra = await timed('hypixel', () => extrasOf(profile.profile_id, v.player.uuid, { quiet }));
     const member = await timed('parse', () => parse.parseMember(profile, v.player.uuid, extra));
-    // ранг, гильдия, онлайн, Bingo — их запросы шли параллельно с профилем, здесь ждём остаток
+    // ранг, гильдия, Bingo — их запросы шли параллельно с профилем, здесь ждём остаток
     await timed('hypixel', async () => {
       // ранг — лишний запрос: только пока лимит ключа не на исходе
       if (rankP) member.rank = await rankP;
       member.hypixel = (o.hypixelInfo || hypixelInfo)(v.player.uuid); // из того же ответа /player, без запроса
       if (guildP) member.guild = await guildP;
-      if (statusP) member.online = await statusP;
       // Bingo — лишний запрос: только у кого есть Bingo-профиль и пока лимит ключа не на исходе (кэш 6 часов)
       if (bingoP) {
         const raw = await bingoP;
@@ -260,20 +257,23 @@ export function createPlayers(o) {
     });
     const analysis = await timed('analyze', () => analyze(member));
     const snap = (() => { try { return (o.snapshot || snapshot)(member, analysis.gear); } catch { return null; } })();
-    if (snap && v.lastSnap) {
+    // Лента изменений и график роста — только у игроков с аккаунтом на сайте (keepHistory). Чужих игроков без
+    // аккаунта сайт не отслеживает даже в памяти: правила Hypixel против истории чужой статистики
+    const account = !!o.keepHistory?.(v.player.name);
+    if (!account) { v.feed = []; v.history = []; v.historyKey = null; }
+    if (snap && v.lastSnap && account) {
       const ev = diffFeed(v.lastSnap, snap);
       if (ev.length) v.feed = [...ev, ...v.feed].slice(0, 100);
     }
     if (snap) {
       v.lastSnap = snap;
-      // История друга: снимок раз в час с тем же прореживанием, что у своего профиля. На диск — только для тех,
-      // у кого есть аккаунт на сайте: случайные ники из публичного просмотра места на сервере не занимают
+      // История: снимок раз в час с тем же прореживанием, что у своего профиля, и на диске
       const hk = `${v.player.uuid}_${profile.profile_id}`;
-      const keep = !!o.keepHistory?.(v.player.name) && o.historyFiles;
+      const keep = account && !!o.historyFiles;
       if (keep && v.historyKey !== hk) { v.history = o.historyFiles.load(hk); v.historyKey = hk; }
       // Точка графика — только когда от Hypixel пришли новые данные, и со временем этих данных
       // (сборка из кэша после перезапуска или вытеснения из памяти новых точек не добавляет)
-      const fresh = !quiet && !!at && at !== v.dataAt && clock() - at < OPEN_TTL_MS;
+      const fresh = account && !quiet && !!at && at !== v.dataAt && clock() - at < OPEN_TTL_MS;
       if (fresh) {
         const r = pushSnapshot(v.history, { ...snap, t: at });
         v.history = r.history;

@@ -160,7 +160,6 @@ export const getMuseum = profileId => keyed(`/skyblock/museum?profile=${profileI
 export const getPlayer = uuid => keyed(`/player?uuid=${uuid}`);
 // Гильдия игрока (src/guild.js хранит ответ час)
 export const getGuild = uuid => keyed(`/guild?player=${uuid}`);
-export const getStatus = uuid => keyed(`/status?uuid=${uuid}`);
 export const getBingo = uuid => keyed(`/skyblock/bingo?uuid=${uuid}`);
 export const getSkyblockNews = () => keyed('/skyblock/news');
 // Лоты игрока на Auction House (висящие и закончившиеся, но не забранные) — блок «Мои лоты»

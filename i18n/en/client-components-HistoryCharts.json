@@ -42,5 +42,6 @@
  "Показатели": "Stats",
  "без изменений {0}": "no change {0}",
  "{0}Для этого показателя пока одна точка: он начал записываться недавно.": "{0}This stat has only one point so far: it started being recorded recently.",
- "В этой группе пока нечего показать.": "Nothing to show in this group yet."
+ "В этой группе пока нечего показать.": "Nothing to show in this group yet.",
+ "{0}История копится раз в час: первые графики появятся через пару часов.": "{0}History is recorded once an hour: the first charts will appear in a couple of hours."
 }

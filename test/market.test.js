@@ -43,7 +43,7 @@ test('createBinBuilder: lowest, second, count, цена питомца 100 ур�
   const b = mk.createBinBuilder();
   b.add('X', 300, 'a'); b.add('X', 100, 'b'); b.add('X', 200, 'c'); b.add('X', 150, 'd', true);
   const r = b.result().get('X');
-  assert.equal(r.price, 100); assert.equal(r.second, 150); assert.equal(r.count, 4); assert.equal(r.auction, 'b'); assert.equal(r.max, 150);
+  assert.equal(r.price, 100); assert.equal(r.second, 150); assert.equal(r.count, 4); assert.equal(r.auction, undefined, 'номер лота в записи цены не хранится'); assert.equal(b.lots().get('X'), 'b'); assert.equal(r.max, 150);
 });
 
 test('учёт продаж: медиана устойчива к выбросу', () => {

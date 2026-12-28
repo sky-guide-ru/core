@@ -4,8 +4,8 @@ import { rankOf, profileMode } from './lib/profile-mode.js';
 import { npcCoinPrice, obtainHint } from './lib/npc-shop.js';
 import { hypixelInfoOf } from './lib/hypixel-player.js';
 import { guildFor } from './guild.js';
-import { statusFor, bingoRawFor } from './live.js';
-import { statusOf, bingoOf, bingoGoalsLeft } from './lib/live-status.js';
+import { bingoRawFor } from './live.js';
+import { bingoOf, bingoGoalsLeft } from './lib/live-status.js';
 import { bingoEvent } from './calendar/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -348,11 +348,10 @@ export async function reanalyzeForPrices(freshMs = 30_000) {
 // Garden своего профиля — не чаще раза в 5 минут, музей — раза в 30 (меняются редко). После 429 ключ на паузе: не спрашиваем вовсе.
 export const GARDEN_MS = 5 * 60_000;
 export const MUSEUM_MS = 30 * 60_000;
-const WATCH_MS = 3 * 60_000;
-let watchedAt = 0, attemptAt = 0;
+let attemptAt = 0;
 const ownerDisk = createDiskCache({ dir: process.env.NODE_TEST_CONTEXT ? null : path.join(config.dataDir, 'hypixel-cache') });
-/** Профиль владельца открыт в видимой вкладке (вызывается из /api на каждый такой запрос) */
-export function markOwnerWatched(t = Date.now()) { watchedAt = t; }
+/** Профиль владельца открыт в видимой вкладке (вызывается из /api). Раньше по нему спрашивался статус «в сети»; теперь ничего не делает */
+export function markOwnerWatched() {}
 // Правила Hypixel (developer.hypixel.net/policies) запрещают постоянно опрашивать данные игроков ради истории.
 // Поэтому за своим профилем сайт ходит в Hypixel только по действию человека: открыл сайт (ownerOpened, сохранённым
 // больше 10 минут) или нажал «Обновить» (ownerManualRefresh). Таймеров и фонового опроса нет; после перезапуска
@@ -419,8 +418,7 @@ async function doRefreshProfile({ diskOnly = false } = {}) {
     // diskOnly — ни одного запроса в Hypixel: гильдия, онлайн, Bingo и ранг не спрашиваются
     const quiet = state.demo || diskOnly;
     const guildP = quiet ? Promise.resolve(null) : guildFor(uuid).catch(() => null);
-    // Онлайн и остров (/status) — только пока профиль смотрят, Bingo — раз в 6 часов (live.js)
-    const statusP = quiet || Date.now() - watchedAt >= WATCH_MS ? Promise.resolve(null) : statusFor(uuid).catch(() => null);
+    // Bingo — раз в 6 часов (live.js). «В сети» и остров сайт не спрашивает (/status): это слежение за игроком
     const bingoP = quiet ? Promise.resolve(null) : bingoRawFor(uuid).catch(() => null);
     setMoneyOwner(uuid); // личные настройки «Заработка» (Fortune, Forge, сессии) — только для своего профиля
     // Первый запуск после перезапуска сайта: свежий (до 10 минут) ответ с диска вместо запросов в Hypixel.
@@ -466,7 +464,6 @@ async function doRefreshProfile({ diskOnly = false } = {}) {
     else { try { const pl = JSON.parse(fs.readFileSync(path.join(config.dataDir, 'fixture-player.json'), 'utf8')).player; state.member.rank = rankOf(pl); state.member.hypixel = hypixelInfoOf(pl); } catch { /* в демо /player может не быть */ } }
     state.member.guild = await guildP;
     const demoFile = f => { try { return JSON.parse(fs.readFileSync(path.join(config.dataDir, f), 'utf8')); } catch { return null; } };
-    state.member.online = state.demo ? statusOf(demoFile('fixture-status.json')) : await statusP;
     const bingoRaw = state.demo ? demoFile('fixture-bingo.json') : await bingoP;
     state.member.bingo = bingoOf(bingoRaw, bingoEvent());
     // Профиль Bingo: невыполненные цели ивента идут в план (advisor bingoRules)

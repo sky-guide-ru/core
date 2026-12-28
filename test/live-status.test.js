@@ -1,14 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { statusOf, islandName, bingoOf, bingoEventOf, skyblockNewsOf } from '../src/lib/live-status.js';
+import { islandName, bingoOf, bingoEventOf, skyblockNewsOf } from '../src/lib/live-status.js';
 import { createCached } from '../src/live.js';
 import { setBingo, bingoEvents, bingoEvent } from '../src/calendar/index.js';
 
-test('statusOf: остров SkyBlock, другая игра, не в сети', () => {
-  assert.deepEqual(statusOf({ session: { online: true, gameType: 'SKYBLOCK', mode: 'foraging_2' } }, 1), { online: true, game: 'SKYBLOCK', mode: 'foraging_2', island: 'Galatea', at: 1 });
-  assert.equal(statusOf({ session: { online: true, gameType: 'BEDWARS', mode: 'LOBBY' } }).island, null);
-  assert.equal(statusOf({ session: { online: false } }).online, false);
-  assert.equal(statusOf({}), null);
+test('islandName: остров SkyBlock по mode сервера', () => {
   assert.equal(islandName('dynamic'), 'Private Island');
   assert.equal(islandName('some_new_place'), 'Some New Place');
 });
@@ -51,7 +47,9 @@ test('календарь: событие Bingo, пока ивент идёт', (
   assert.equal(bingoEvents(now + 2 * 86400000).length, 0);
 });
 
-test('knownStatus: только свежий статус, без запроса', async () => {
-  const { knownStatus } = await import('../src/live.js');
-  assert.equal(knownStatus('nobody'), null);
+test('«в сети» не спрашивается: в Hypixel нет запроса /status', async () => {
+  const live = await import('../src/live.js'), hyp = await import('../src/hypixel.js');
+  assert.equal(live.statusFor, undefined);
+  assert.equal(live.knownStatus, undefined);
+  assert.equal(hyp.getStatus, undefined);
 });

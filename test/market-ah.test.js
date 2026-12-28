@@ -101,6 +101,7 @@ test('список аукциона: Titanium Talisman находится, кн�
   assert.ok(![...rows.keys()].some(k => k.includes('@')), 'варианты не в общем списке');
   const t = rows.get('TITANIUM_TALISMAN');
   assert.equal(t.price, 25_000);
+  assert.ok(!('auction' in t), 'номер самого дешёвого лота в ответ «Рынка» не попадает');
   assert.equal(t.sold24, 5);
   assert.equal(t.d1, 25); // 20 000 → 25 000
 

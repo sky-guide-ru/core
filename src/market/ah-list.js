@@ -77,7 +77,7 @@ export function createAhList({ prices, name, nameEn, isPet, clock = () => Date.n
     const base = pet ? k.split(';')[0] : k;
     const row = {
       id: k, name: name(k) + (pet ? tx` (${variantLabel(k)})` : ''), nameEn: nameEn(base),
-      price, second: b?.second || 0, count: b?.count || 0, auction: b?.auction || null,
+      price, second: b?.second || 0, count: b?.count || 0,
       sold24: s?.count24h || 0, sold7: s?.count7d || 0, median: s?.median || 0, last: s?.last || 0, lastAt: s?.lastAt || 0,
       cat: cat(k.split('@')[0]), rarity: (rarity(k.split('@')[0]) || '').replace(/ /g, '_') || null, // VERY SPECIAL → VERY_SPECIAL (ключ фильтра)
       d1: dayChange(prices.binHistory?.[k], price, b?.count || 0, s, now),
