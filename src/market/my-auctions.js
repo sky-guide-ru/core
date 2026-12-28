@@ -6,6 +6,11 @@
 // - свои ставки — полный скан /v2/skyblock/auctions (без ключа): у каждого ставочного лота есть список ставок с uuid;
 // - ордера Bazaar Hypixel API не отдаёт вообще (ни в профиле, ни отдельно) — их увидит только мод в игре.
 
+
+// Номер лота наружу не отдаём (правила Hypixel: без ссылок на конкретные лоты): строке нужен только ключ для списка
+// Номер строки вместо номера лота (uuid аукциона наружу не отдаём): короткий хеш, только чтобы различать строки.
+// Без node:crypto — модуль входит в сборку для браузера
+export const rowId = uuid => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (const ch of String(uuid || '')) { const c = ch.charCodeAt(0); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'); };
 const plain = s => String(s || '').replace(/-/g, '').toLowerCase();
 const r1 = x => Math.round(x * 10) / 10;
 
@@ -38,7 +43,7 @@ export function myListings(auctions, { uuid, profileId = null, now = Date.now(),
     const count = a.count || 1;
     const top = a.highest_bid_amount || 0;
     const row = {
-      id: a.uuid, name: a.item_name || '', tier: a.tier || null, key: a.key || null, count,
+      id: rowId(a.uuid), name: a.item_name || '', tier: a.tier || null, key: a.key || null, count,
       bin: !!a.bin, status, start: a.start || 0, end: a.end || 0,
       price: a.bin ? a.starting_bid : top || a.starting_bid,
       bids: a.bids?.length || 0,
@@ -86,7 +91,7 @@ export function createBidIndex() {
       for (const [bidder, m] of mine) {
         let list = map.get(bidder);
         if (!list) map.set(bidder, (list = []));
-        list.push({ id: a.uuid, key, name: a.item_name || '', tier: a.tier || null, end: a.end || 0, top, mine: m.amount, profile: m.profile, leader: leader === bidder, bids: a.bids.length });
+        list.push({ id: rowId(a.uuid), key, name: a.item_name || '', tier: a.tier || null, end: a.end || 0, top, mine: m.amount, profile: m.profile, leader: leader === bidder, bids: a.bids.length });
       }
     },
     get: uuid => map.get(plain(uuid)) || [],

@@ -18,7 +18,8 @@ import { createBidIndex } from './market/my-auctions.js';
 
 export const prices = {
   bazaar: new Map(),     // id -> { buy, sell, buyVol, sellVol, buyWeek, sellWeek, buyOrders, sellOrders, buyAvg, sellAvg }
-  bin: new Map(),        // id -> { price, count, second, auction, max? }  (max — цена питомца 100 уровня)
+  bin: new Map(),        // id -> { price, count, second, max? }  (max — цена питомца 100 уровня)
+  binLot: new Map(),     // id или вариант -> uuid самого дешёвого лота: только для «Моих лотов», наружу не отдаётся
   binVar: new Map(),     // 'ID@5r' -> то же для вариантов: звёзды 0/5/10, r — с Recombobulator (флипы улучшений)
   bazaarAt: 0,
   bazaarDemo: false,     // цены из data/fixture-bazaar.json (нет сети) — графики «Рынка» рисуют примерную историю
@@ -49,8 +50,10 @@ export function loadLowestBin(now = Date.now()) {
   try {
     const d = JSON.parse(fs.readFileSync(BIN_FILE(), 'utf8'));
     if (!d?.at || now - d.at > BIN_FRESH_MS || prices.binAt) return false;
-    prices.bin = new Map(d.bin || []);
-    prices.binVar = new Map(d.binVar || []);
+    // Файлы до 0.5.145 хранили номер лота в записи цены — убираем его, чтобы он не ушёл в ответы сайта
+    const clean = list => new Map((list || []).map(([k, v]) => { const { auction, ...rest } = v || {}; return [k, rest]; }));
+    prices.bin = clean(d.bin);
+    prices.binVar = clean(d.binVar);
     prices.binAt = d.at;
     return prices.bin.size > 0;
   } catch { return false; }
@@ -251,6 +254,7 @@ export async function refreshAuctions() {
     prices.bin = lowest;
     bidIndex = bids;
     prices.binVar = varBuilder.result();
+    prices.binLot = new Map([...builder.lots(), ...varBuilder.lots()]);
     prices.binAt = Date.now();
     for (const [id, v] of lowest) pushHourly(prices.binHistory, counters.bin, id, prices.binAt, [v.price]);
     try { auctionHooks.scan?.(lowest, prices.binVar, prices.binAt); } catch (e) { console.warn('[AH] свечи:', e.message); }

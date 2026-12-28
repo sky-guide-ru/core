@@ -12,7 +12,7 @@ const CACHE_MS = 3 * 60_000;
  */
 export function createPlayerAuctions({
   fetch = getPlayerAuctions, itemOf = auctionItemOf, bids = bidsOf,
-  lowestOf = key => prices.bin.get(key) || prices.binVar.get(key) || null, clock = () => Date.now(),
+  lowestOf = key => { const b = prices.bin.get(key) || prices.binVar.get(key); return b ? { ...b, auction: prices.binLot?.get(key) || null } : null; }, clock = () => Date.now(),
 } = {}) {
   const cache = new Map(); // uuid → { at, auctions, error }
 
