@@ -542,7 +542,8 @@ export function glossaryHits(query, { limit = 4 } = {}) {
   return Object.entries(GLOSSARY).map(([key, g]) => {
     const names = [g.title, ...(g.names || []), key].filter(Boolean).map(x => String(x).toLowerCase());
     // запрос начинается с названия — целым словом или с окончанием: «Mage class», «Archers», «маги» — про классы, «Магическая сила» — не про «Маг»
-    const score = names.some(x => x === q) ? 0 : names.some(x => x.startsWith(q) || (q.startsWith(x) && WORD_END.test(q.slice(x.length)))) ? 1 : names.some(x => x.includes(q)) ? 2 : 9;
+    // короткий запрос — сокращение («AP», «CC», «MP»): только целое название, а 3 буквы — ещё и начало, но не кусок внутри слова
+    const score = names.some(x => x === q) ? 0 : q.length < 3 ? 9 : names.some(x => x.startsWith(q) || (q.startsWith(x) && WORD_END.test(q.slice(x.length)))) ? 1 : q.length > 3 && names.some(x => x.includes(q)) ? 2 : 9;
     return { key, g, score };
   }).filter(x => x.score < 9).sort((x, y) => x.score - y.score).slice(0, limit).map(({ key, g }) => ({ key, g }));
 }

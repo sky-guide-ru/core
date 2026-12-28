@@ -51,6 +51,8 @@ const LORE_KEY = {
   'Dwarven Metal Fortune': 'dwarven_metal_fortune', 'Mining Spread': 'mining_spread', 'Ore Fortune': 'ore_fortune', 'Block Fortune': 'block_fortune', 'Wheat Fortune': 'wheat_fortune', 'Bonus Pest Chance': 'bonus_pest_chance',
   'Combat Wisdom': 'combat_wisdom', 'Mining Wisdom': 'mining_wisdom', 'Farming Wisdom': 'farming_wisdom', 'Fishing Wisdom': 'fishing_wisdom',
 };
+/** Названия статов, которые встречаются в лоре вещей («Dwarven Metal Fortune», «Pristine»), — для проверки ответа советчика */
+export const LORE_STAT_NAMES = Object.keys(LORE_KEY);
 
 /**
  * Статы из лора предмета. Первое число строки — итог вне данжа, серое число в скобках §8(+N) — внутри данжа.

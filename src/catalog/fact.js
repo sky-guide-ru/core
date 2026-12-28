@@ -7,6 +7,7 @@ import { dungeonReqKind } from './gear.js';
 import { prettyId } from '../names.js';
 import { searchItems, getNames, translit, ALIASES } from '../items-ru/index.js';
 import { glossaryHits, glossaryText } from '../guides/glossary.js';
+import { ISLANDS } from '../lib/live-status.js';
 
 const DUNGEON_REQ = { item: 'Только в Dungeons', convert: 'Только как Dungeon item (после превращения у Malik)', old: 'Только у старых копий Dungeon item (превратить больше нельзя)' };
 /** Когда действуют dungeonRequires вещи: «Только в Dungeons», «Только как Dungeon item (после превращения у Malik)»… */
@@ -35,15 +36,25 @@ const ROMAN_N = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7 };
 const numOf = s => (/^\d$/.test(s) ? Number(s) : ROMAN_N[s] ?? null);
 const NUM = '([0-9]|i{1,3}|iv|vi{0,2})';
 const FLOOR_RE = new RegExp(`^(?:the )?(?:catacombs |катакомбы )?(?:floor|этаж) ?${NUM}$`);
+// «ф7», «м5» (кириллицей), «7 этаж», «7-й этаж», «7th floor»
+const FLOOR_SHORT = /^([fфmм]) ?([0-7])$/;
+const FLOOR_REV = /^([0-7])(?: ?(?:й|ой|ий|th|st|nd|rd))? (?:этаж|floor)$/;
 const MASTER_RE = new RegExp(`^(?:catacombs )?(?:master ?mode|mm|мм|мастер ?мод[а-яё]*)(?: floor)?(?: ?${NUM})?$`);
-const KUUDRA_RE = /^(?:kuudra (?:t|tier |тир )?([1-5])|(?:t|tier |тир )([1-5]) kuudra|(basic|hot|burning|fiery|infernal) kuudra|kuudra)$/;
+const TIER_W = '(?:t|т|tier |тир )';
+const KU = '(?:kuudra|кудра|куудра)';
+const KUUDRA_RE = new RegExp(`^(?:${KU} ${TIER_W}?([1-5])|${TIER_W}([1-5]) ${KU}|(basic|hot|burning|fiery|infernal) ${KU}|${KU})$`);
 const KUUDRA_TIERS = ['basic', 'hot', 'burning', 'fiery', 'infernal'];
-const TIER_MARKED = new RegExp(`^(.+?) (?:t|tier |тир )${NUM}$`);
-const TIER_FIRST = new RegExp(`^(?:t|tier |тир )${NUM} (.+)$`);
+const TIER_MARKED = new RegExp(`^(.+?) ${TIER_W}${NUM}$`);
+const TIER_FIRST = new RegExp(`^${TIER_W}${NUM} (.+)$`);
 const TIER_PLAIN = new RegExp(`^(.+?) ${NUM}$`);
-// уровни HotM и HotF, Catacombs: «HotM 7», «Heart of the Mountain tier 7», «Cata 30»
-const LEVEL_RE = /^(hotm|heart of the mountain|хотм|hotf|heart of the forest|cata|catacombs|катакомбы|ката)(?: (?:tier|level|lvl|уровень|тир))? ?(\d{1,2})$/;
-const LEVEL_NODE = { hotm: 'hotm', 'heart of the mountain': 'hotm', хотм: 'hotm', hotf: 'hotf', 'heart of the forest': 'hotf', cata: 'catacombs', catacombs: 'catacombs', катакомбы: 'catacombs', ката: 'catacombs' };
+// уровни HotM и HotF, Catacombs: «HotM 7», «Heart of the Mountain tier 7», «Cata 30», «кат 30»
+const LEVEL_RE = /^(hotm|heart of the mountain|хотм|hotf|heart of the forest|cata|catacombs|катакомбы|ката|кат)(?: (?:tier|level|lvl|уровень|тир))? ?(\d{1,2})$/;
+const LEVEL_NODE = { hotm: 'hotm', 'heart of the mountain': 'hotm', хотм: 'hotm', hotf: 'hotf', 'heart of the forest': 'hotf', cata: 'catacombs', catacombs: 'catacombs', катакомбы: 'catacombs', ката: 'catacombs', кат: 'catacombs' };
+// Другие имена узлов: старое название (guides/terms.js: Accessory Power до июля 2026 звалась Magical Power), сокращения и русские слова игроков
+const NODE_ALIASES = {
+  'magical power': 'feature:accessory_power', mp: 'feature:accessory_power', ap: 'feature:accessory_power', 'сила аксессуаров': 'feature:accessory_power',
+  'души фей': 'feature:fairy_souls', 'душа феи': 'feature:fairy_souls', 'кап таминга': 'feature:taming_cap', 'кап taming': 'feature:taming_cap',
+};
 // Короткие имена боссов Slayer у игроков: «Rev 5», «Tara 4», «Eman T4», «Blaze 2», «Vamp 3», «свен 4», «рев 5» (без «slayer»: «Zombie Slayer 5» —
 // уровень слеера)
 const BOSS_SHORT = {
@@ -73,7 +84,10 @@ export function aliasIds(cat, query) {
   const q = norm(query).replace(/[-_]+/g, ' ').replace(/\s+/g, ' ');
   const has = id => (cat.nodes?.[id] ? [id] : []);
   let m;
+  if (NODE_ALIASES[q]) return has(NODE_ALIASES[q]);
   if ((m = FLOOR_RE.exec(q))) return has(`floor:F${numOf(m[1])}`);
+  if ((m = FLOOR_SHORT.exec(q))) return has(`floor:${/[fф]/.test(m[1]) ? 'F' : 'M'}${m[2]}`);
+  if ((m = FLOOR_REV.exec(q))) return has(`floor:F${m[1]}`);
   if ((m = MASTER_RE.exec(q))) return has(`floor:M${m[1] ? numOf(m[1]) : 1}`); // «Master Mode» без номера — с чего он начинается (M1)
   if ((m = KUUDRA_RE.exec(q))) {
     const n = m[1] || m[2];
@@ -110,12 +124,23 @@ export function resolve(cat, query, { limit = 8 } = {}) {
   // «island:crystal_hollows» набрали как «crystal hollows» или «crystal_hollows»: суффикс id узла
   const nid = lq.replace(/\s+/g, '_');
   const nq = norm(q);
+  const noThe = s => s.replace(/^the /, '');
+  // «Terror Armor», «Necron Armor», «сет Storm»: название сета («'s» в нём не обязателен)
+  const setBase = /^(.+?) (?:armor|armour|set|сет)$/.exec(nq)?.[1] || /^(?:броня|сет) (.+)$/.exec(nq)?.[1] || null;
   const nodeHits = [];
   for (const [id, n] of Object.entries(cat.nodes)) {
     const tail = id.slice(id.indexOf(':') + 1).toLowerCase();
     const title = norm(n.title || n.name);
-    if (tail === nid || tail === `${nid}_npc` || title === nq || title === `${nq} (npc)`) nodeHits.push([0, id]);
-    else if (title === `${nq}s`) nodeHits.push([0.1, id]); // «Fairy Soul» → Fairy Souls (после точного: «Thorn» — босс, а не Thorns)
+    // название, английское (titleEn), без «_» и пояснения в скобках («GOLDEN_DRAGON», «Hub (старт)»), у острова — как в игре
+    // (у узла острова бывает цель плана вместо названия: island:combat_3 «Первый Ender Dragon» — это The End, lib/live-status ISLANDS)
+    const names = [title, norm(n.titleEn), title.replace(/_/g, ' ').replace(/\s*\([^)]*\)/g, '').trim()];
+    if (id.startsWith('island:') && ISLANDS[tail]) names.push(norm(ISLANDS[tail]));
+    if (names.some(x => x && (x === nq || noThe(x) === noThe(nq))) || title === `${nq} (npc)` || (setBase && n.kind === 'armor_set' && title.replace(/'s$/, '') === setBase)) nodeHits.push([0, id]);
+    // «Fairy Soul» → Fairy Souls, «Storm» → сет Storm's (после точного: «Thorn» — босс, а не Thorns; «Arachne» — босс, а не сет Arachne's)
+    else if (title === `${nq}s` || title === `${nq}'s`) nodeHits.push([0.1, id]);
+    // хвост id без совпадения названия: набран как id («crystal_hollows») — уверенно; иначе это вид узла, а не имя
+    // («Dragon» — не DRAGON Essence, «Mithril» — не Mithril Minion, «Rift» — не /warp rift)
+    else if (tail === nid || tail === `${nid}_npc`) nodeHits.push([lq.includes('_') ? 0.05 : 0.5, id]);
     else if (!id.startsWith('poi:') && (title.startsWith(`${nq} `) || tail.startsWith(`${nid}_`))) nodeHits.push([0.5, id]);
     else if (title && (title.includes(nq) || (tail.length > 3 && tail.includes(nid)))) nodeHits.push([1, id]);
   }
@@ -131,13 +156,21 @@ export function resolve(cat, query, { limit = 8 } = {}) {
     scored.sort((a, b) => a[0] - b[0] || b[2] - a[2] || a[1].length - b[1].length);
     for (const [r, id] of scored.slice(0, 6)) nodeHits.push([r, id]);
   }
-  const poiLast = id => (id.startsWith('poi:') ? 1 : 0); // точки на карте (poi:) — после настоящих узлов
+  const poiLast = id => (/^(?:poi|warp):/.test(id) ? 1 : 0); // точки на карте (poi:) и телепорты (warp:) — после настоящих узлов
   nodeHits.sort((a, b) => Math.floor(a[0]) - Math.floor(b[0]) || poiLast(a[1]) - poiLast(b[1]) || a[0] - b[0] || a[1].length - b[1].length);
   for (const [r, id] of nodeHits) if (r < 1) add(id, r === 0.5 ? 'название (начало)' : 'название');
   // названия вещей: точное английское, затем поиск items-ru (русские названия, транслит, жаргон)
   for (const [r, id] of nodeHits) if (r === 2 && !id.startsWith('poi:')) add(id, 'все слова');
   const byName = Object.values(cat.items).filter(c => norm(c.name) === nq);
   for (const c of byName) add(c.id, 'название');
+  // имя босса Slayer без тира («Tara», «Vamp», «Inferno»): в список на выбор, а не Vampire Bed или Inferno Minion из поиска
+  for (const b of slayerBosses(cat)) if (b.tier === 1 && b.names.has(nq)) add(b.id, 'название (начало)');
+  // одно слово, точного совпадения нет, а в названии ровно одного узла (до 3 слов) оно есть целым словом: «Jawbus» → Lord Jawbus,
+  // «Tia» → Tia the Fairy (а не Lord Jawbus Shard из поиска)
+  if (!out.length && /^[\p{L}\p{N}']{3,}$/u.test(nq)) {
+    const one = nodeHits.filter(([r, id]) => r === 1 && !/^(?:poi|warp):/.test(id) && (w => w.length <= 3 && w.includes(nq))(norm(nameOf(cat, id)).split(/[\s_:()-]+/).filter(Boolean)));
+    if (one.length === 1) add(one[0][1], 'слово');
+  }
   let hits = [];
   try { hits = searchItems(q, { limit: 6 }) || []; } catch { /* база items-ru недоступна */ }
   for (const h of hits) { const id = h.id || h.item?.id; if (id && cat.items[id]) add(id, 'поиск'); }
@@ -157,6 +190,9 @@ function wholeWords(cat, id, query) {
   const hay = new Set(stems(`${nameOf(cat, id)} ${id.replace(/[_:]/g, ' ')} ${(n?.kind || '').replace(/_/g, ' ')} ${n?.floor ? 'catacombs dungeon floor' : ''}`));
   return stems(query).filter(w => w.length > 2).every(w => hay.has(w));
 }
+/** Название узла без «_» и пояснения в скобках: «GOLDEN_DRAGON» = «golden dragon», «Rat (Hub)» = «rat» */
+const plainName = (cat, id) => norm(nameOf(cat, id)).replace(/_/g, ' ').replace(/\s*\([^)]*\)/g, '').trim();
+const BOSS_PAIR = new Set(['mob', 'slayer_boss']);
 const ROMAN_ALL = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
 /** Числа в запросе или названии: «Sven 4», «Kuudra T6», «F8», «Minion IV» → [4], [6], [8], [4]. Римская цифра — не первым словом («x y», «I need» — не числа) */
 const numbersIn = s => norm(s).split(/[\s_:;'-]+/).filter(Boolean).map((w, i) => {
@@ -166,7 +202,8 @@ const numbersIn = s => norm(s).split(/[\s_:;'-]+/).filter(Boolean).map((w, i) =>
 /** Каждое слово запроса (от 3 букв) — начало слова в названии: «Hyperio» → Hyperion, «Summon Eye» → Summoning Eye */
 const prefixesOf = (q, name) => {
   const nw = norm(name).split(/[\s'_-]+/);
-  const words = norm(q).split(/[\s_:]+/).filter(w => w.length >= 3);
+  // «Necron's Blade» → necron, blade: слова запроса режутся так же, как названия
+  const words = norm(q).split(/[\s'_:-]+/).filter(w => w.length >= 3);
   return nw.length > 0 && words.length > 0 && words.every(w => nw.some(x => x.startsWith(w)));
 };
 /**
@@ -182,7 +219,15 @@ export function confident(hits, query, cat) {
   if (!h) return null;
   const starAsked = /starred|⚚|звёзд|звезд/i.test(String(query));
   if (STAR.test(h.id) && !starAsked) h = list.find(x => x.id === h.id.replace(STAR, m => m.replace('STARRED_', ''))) || h;
-  if (SURE.has(h.why)) return h;
+  // одно название у узлов разного вида: «Thunder» — морское существо и сет брони, «Zombie» — моб, сет и питомец → спросить.
+  // Босс Slayer и его моб (Revenant Horror I) — одно и то же.
+  if (h.why === 'название' && cat?.nodes?.[h.id]) {
+    const kind = cat.nodes[h.id].kind;
+    const same = plainName(cat, h.id);
+    const other = list.find(x => x !== h && x.why === 'название' && cat.nodes[x.id] && cat.nodes[x.id].kind !== kind && plainName(cat, x.id) === same);
+    if (other && !(BOSS_PAIR.has(kind) && BOSS_PAIR.has(cat.nodes[other.id].kind))) return null;
+  }
+  if (SURE.has(h.why) || h.why === 'слово') return h;
   const name = cat ? nameOf(cat, h.id) : h.id;
   const nums = numbersIn(query);
   const numsOk = !nums.length || nums.every(n => numbersIn(name).includes(n));
