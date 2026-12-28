@@ -430,5 +430,9 @@
  "ордера": "orders",
  "ордеров": "orders",
  "Свободно ордеров: {0}, денег осталось {1}{2} {3}": "Free orders: {0}, money left: {1}{2} {3}",
- "Заняты все ордера ({0}), свободно {1}{2}": "All orders used ({0}), free money: {1}{2}"
+ "Заняты все ордера ({0}), свободно {1}{2}": "All orders used ({0}), free money: {1}{2}",
+ "по твоим замерам": "from your records",
+ "Мои замеры": "My records",
+ "Когда за 30 дней наберётся {0} игры, доход считается по твоим замерам{1}.": "Once {0} of play are logged within 30 days, income is calculated from your records{1}.",
+ "Доход в шапке — по твоим замерам": "Headline income — from your records"
 }
