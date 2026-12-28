@@ -25,8 +25,44 @@ function parseItem(j) {
   return fixNpcCoords(parseItemRaw(j));
 }
 
+// Строки одной копии вещи, а не самой вещи: NEU снимал описание с чьей-то копии — кто нашёл, купил, получил или подарил, номер копии,
+// аукцион, место в таблице. Это ник игрока и чужие числа: ни в описание на сайте, ни в справочник им не надо
+const COPY_LINE = new RegExp([
+  /^(?:Awarded [Tt]o|To|From|Discoverer|Hunter|Purchased by|Purchased b|Earned by|Found by|Player):/.source, // «Purchased b:» — так у Priceless the Fish
+  /^Earned by \[/.source,
+  /^(?:Edition|Auction|Bid|(?:Leaderboard )?Position):? ?#/.source, // Edition #543, Edition: #???, Bid #3, Position: #10
+  /^Edition \d/.source,
+  /\[(?:VIP|MVP|YOUTUBE|ADMIN|GM|MOD|HELPER|OWNER|PIG)[^\]]*\] ?\w/.source, // ник с рангом в любом месте строки
+].join('|'));
+
+/**
+ * Описание без абзацев одной копии (COPY_LINE): абзац уходит целиком — с «Total Contributions», датой, очками и местом;
+ * строка редкости в конце остаётся всегда.
+ * @param {string[]} lore строки описания NEU (с §-цветами)
+ * @returns {string[]} тот же массив, если убирать нечего
+ */
+export function dropCopyLines(lore) {
+  const plain = lore.map(l => stripColor(String(l)).trim());
+  if (!plain.some(l => COPY_LINE.test(l))) return lore;
+  const last = plain.length - 1, drop = new Set();
+  for (let i = 0; i <= last;) {
+    if (!plain[i]) { i++; continue; }
+    let j = i;
+    while (j <= last && plain[j]) j++;
+    if (plain.slice(i, j).some(l => COPY_LINE.test(l))) for (let k = i; k < j; k++) if (k !== last) drop.add(k);
+    i = j;
+  }
+  const out = [];
+  for (let k = 0; k <= last; k++) {
+    // без двух пустых строк подряд и без пустой в начале — там, где стоял убранный абзац
+    if (drop.has(k) || (!plain[k] && (!out.length || !stripColor(String(out[out.length - 1])).trim()))) continue;
+    out.push(lore[k]);
+  }
+  return out;
+}
+
 function parseItemRaw(j) {
-  const lore = j.lore || [];
+  const lore = dropCopyLines(j.lore || []);
   const last = stripColor(lore[lore.length - 1] || '');
   const rarity = RARITIES.slice().reverse().find(r => last.startsWith(r) || last.startsWith('a ' + r)) || null;
   const type = last.replace(/^(?:a )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\s*/, '').replace(/^DUNGEON\s+/, '').trim() || null;
