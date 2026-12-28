@@ -39,18 +39,22 @@ export function auctionKey(item, ea = {}) {
   return { key: id };
 }
 
-/** Сборщик lowest BIN за один полный проход по аукциону */
+/**
+ * Сборщик lowest BIN за один полный проход по аукциону.
+ * Номер самого дешёвого лота (uuid) живёт отдельно (lots()) и наружу не уходит: цены сайта — без ссылок
+ * на конкретные лоты (правила Hypixel, «unfair advantage»). Нужен только «Моим лотам»: «твой лот самый дешёвый».
+ */
 export function createBinBuilder() {
-  const map = new Map();
+  const map = new Map(), lots = new Map();
   return {
     /** @param {string} key @param {number} price цена за штуку @param {string} [uuid] @param {boolean} [petMax] */
     add(key, price, uuid, petMax) {
       if (!(price > 0)) return;
       let e = map.get(key);
-      if (!e) { e = { price, count: 0, second: 0, auction: uuid || null }; map.set(key, e); }
+      if (!e) { e = { price, count: 0, second: 0 }; map.set(key, e); if (uuid) lots.set(key, uuid); }
       e.count++;
       if (e.count === 1) { /* первая запись */ }
-      else if (price < e.price) { e.second = e.price; e.price = price; e.auction = uuid || null; }
+      else if (price < e.price) { e.second = e.price; e.price = price; if (uuid) lots.set(key, uuid); else lots.delete(key); }
       else if (!e.second || price < e.second) e.second = price;
       if (petMax) e.max = e.max ? Math.min(e.max, price) : price;
     },
@@ -58,6 +62,8 @@ export function createBinBuilder() {
       for (const e of map.values()) { e.price = Math.round(e.price * 10) / 10; e.second = Math.round(e.second * 10) / 10; }
       return map;
     },
+    /** Ключ → uuid самого дешёвого лота. Только для сервера, в ответы сайта не класть */
+    lots() { return lots; },
   };
 }
 

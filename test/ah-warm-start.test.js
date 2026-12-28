@@ -18,5 +18,7 @@ test('снимок аукциона: свежий поднимается, ста
   assert.equal(prices.binAt, at);
   assert.equal(prices.bin.get('HYPERION').price, 1e9);
   assert.equal(prices.binVar.get('HYPERION@5r').price, 1.2e9);
+  assert.equal(prices.bin.get('HYPERION').auction, undefined, 'номер лота из старого файла не попадает в цены');
+  assert.equal(prices.binVar.get('HYPERION@5r').auction, undefined);
   assert.equal(loadLowestBin(), false, 'после скана снимок не перетирает свежие цены');
 });

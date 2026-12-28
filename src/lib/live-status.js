@@ -1,4 +1,4 @@
-// Что игрок делает прямо сейчас (/status), его Bingo (/skyblock/bingo + /resources/skyblock/bingo)
+// Названия островов по mode сервера, Bingo игрока (/skyblock/bingo + /resources/skyblock/bingo)
 // и патчноуты SkyBlock (/skyblock/news). Здесь только разбор ответов — запросы и кэш в live.js.
 
 // mode сервера SkyBlock → остров, как он называется в игре
@@ -13,15 +13,6 @@ export const ISLANDS = {
 const title = s => String(s || '').toLowerCase().split('_').filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
 export const islandName = mode => (mode ? ISLANDS[String(mode).toLowerCase()] || title(mode) : null);
 
-/** Ответ /status → { online, game, mode, island } (online: false и при статусе, скрытом в настройках Hypixel) */
-export function statusOf(resp, at = Date.now()) {
-  const s = resp?.session;
-  if (!s || typeof s !== 'object') return null;
-  if (!s.online) return { online: false, at };
-  const game = String(s.gameType || '').toUpperCase() || null;
-  const sb = game === 'SKYBLOCK';
-  return { online: true, game, mode: s.mode || null, island: sb ? islandName(s.mode) : null, at };
-}
 
 const ms = t => { const n = Number(t) || 0; return n && n < 1e12 ? n * 1000 : n; };
 
