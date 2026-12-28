@@ -14,6 +14,13 @@
 
 export const NEWS = [
   {
+    id: '2026-12-28-kings', date: '2026-12-28', kind: 'new', title: 'King Talisman: с кем осталось поговорить',
+    items: [
+      'В карточке King Talisman в [вики](wiki) отмечаются короли, с которыми уже был разговор.',
+      'Там же — кто король сейчас, когда придёт следующий нужный и где стоит Royal Palace.',
+    ],
+  },
+  {
     id: '2026-12-28-wiki-ways', date: '2026-12-28', kind: 'fix', title: '«Где взять» в вики точнее',
     items: [
       'Товары Vargul, Oringo, Fear Mongerer и других NPC в [вики](wiki) — с пометкой, когда их купить.',

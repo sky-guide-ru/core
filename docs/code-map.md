@@ -39,7 +39,7 @@
 | `greenhouse/` | Greenhouse: сетка, мутации, прибыль | `data.js` (читает catalog), `grid.js` (подбор, `prune`), `stages.js` (путь по этапам), `verify.js` (проверка схем), `sim.js` (прогон по циклам для проверки схем, не для сайта), `profit.js`, `view.js` |
 | `museum/` | Музей | `catalog.js` читает `catalog/museum.js` (museum_data справочника) |
 | `collections/`, `minions/`, `collectibles/`, `rift/` | Коллекции, миньоны, души/коллекции, Rift | `index.js` в каждой |
-| `calendar/` | Мэры, события, Jacob, шахта | `index.js`, `election*.js` |
+| `calendar/` | Мэры, события, Jacob, шахта, Dwarven Kings | `index.js`, `election*.js`, `kings.js` (очередь королей Royal Palace: `kingAt`, `kingsView`) |
 | `news/` | Новости сайта | `entries.js` (NEWS), `links.js`; `hypixel-news/` — вкладка «Новости Hypixel» |
 | `hero/`, `survey/`, `live-advisor/`, `compare.js`, `rank.js`, `guild.js`, `history.js` | Фон героя, опрос, ИИ-советчик владельца, сравнение, рейтинг, гильдия | — |
 | Корень: `state.js`, `hypixel.js`, `neu.js`, `skyhanni.js`, `prices.js`, `players.js`, `config.js`, `names.js`, `icons.js` | Сборка разбора профиля, загрузка и кэш данных. `state.js` собирает всё; куски — `lib/state-parts.js` (PARTS) | `neu.js` — сырой NEU (17 импортёров; в новом коде читай справочник) |

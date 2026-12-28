@@ -8,6 +8,7 @@ import { ISLANDS, islandName } from '../lib/live-status.js';
 import { ru, both } from '../../i18n/msg.js';
 import { obtainRu } from '../catalog/obtain-text.js';
 import { onlyIn } from '../catalog/modes.js';
+import { KINGS } from '../calendar/kings.js';
 import fs from 'node:fs';
 
 const ORDER = { craft: 1, forge: 2, npc_shop: 3, trade: 4, kat: 5, drop: 6, dungeon_chest: 6, kuudra_chest: 6, boss_collection: 6.5, fishing: 7, found: 8, event: 9, lore: 10, anvil: 11, prestige: 2, obtainment: 12 };
@@ -304,6 +305,8 @@ export function waysFor(id, cat) {
     else if (s.kind === 'prestige') Object.assign(w, { note: s.note || null, essence: s.essence || [] });
     // остальное (obtainment и новые виды): текст Hypixel «где взять», если есть, — по-русски с английской парой для /en/
     if (s.text) w.text = s.kind === 'obtainment' && s.from === 'hypixel' ? both(obtainRu(s.text), s.text) : s.text;
+    // King Talisman: где сидят короли — точка на схеме и путь от warp, как у NPC
+    if (s.kind === 'obtainment' && id === KINGS.reward) Object.assign(w, { zone: KINGS.zone, place: placeOfIsland(cat, KINGS.island) }, npcSpot(cat, KINGS));
     if (s.rank != null) w.rank = s.rank;
     ways.push(w);
   }

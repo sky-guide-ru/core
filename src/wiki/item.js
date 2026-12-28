@@ -1,6 +1,7 @@
 // Страница предмета вики из справочника (catalog): что это, статы и способности, требования, как получить, улучшения.
 // Чистая функция: справочник, живая цена (priceCard) и при желании игрок (для «у тебя»). Тексты — на сайте.
 import { waysFor } from './ways.js';
+import { kingsView } from '../calendar/kings.js';
 import { dungeonReqKind } from '../catalog/gear.js';
 import { ru } from '../../i18n/msg.js';
 import { STAT_KEYS } from '../items-ru/lib/glossary.js';
@@ -58,7 +59,7 @@ function starsOf(stars = []) {
 /**
  * @param {string} id
  * @param {object} cat  справочник buildCatalog()
- * @param {{ price?: object, player?: object, gameMode?: string, lore?: string[], abilityText?: (a, i) => string|null }} [opt]
+ * @param {{ price?: object, player?: object, gameMode?: string, lore?: string[], abilityText?: (a, i) => string|null, now?: number }} [opt]
  */
 export function itemPage(id, cat, opt = {}) {
   // NEU пишет варианты через дефис (INK_SACK-3), справочник — через двоеточие (INK_SACK:3)
@@ -98,6 +99,8 @@ export function itemPage(id, cat, opt = {}) {
     // Catacombs у Superior Dragon, Juju Shortbow и т. п. нужен только превращённой вещи и только в Dungeons — с пометкой: иначе её носят и без него
     requires: [...(c.requires || []).map(r => checkReq(r, player)), ...(c.dungeonRequires || []).map(r => ({ ...checkReq(r, player), text: dungeonReqText(r.text || r.node, dungeonReqKind(c)), dungeon: true }))],
     ways: waysFor(id, cat).filter(w => !ironman || !['auction', 'bazaar'].includes(w.kind)),
+    // King Talisman: кто король сейчас и кто следующий (calendar/kings.js); с кем уже говорил, Hypixel не отдаёт — отмечает сам игрок
+    kings: kingsView(id, opt.now),
     stars: starsOf(c.stars),
     upgradesTo: up.filter(e => e.from === `item:${id}`).map(e => ref(e.to.replace(/^item:/, ''))),
     upgradesFrom: up.filter(e => e.to === `item:${id}`).map(e => ref(e.from.replace(/^item:/, ''))),
