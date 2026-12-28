@@ -73,5 +73,8 @@
  " Не учтены Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade и временные бонусы.": " Personal Bests, Garden Chips, Garden Bestiary, Crop Analyzer, Account Upgrade and temporary boosts are not included.",
  "Режим {0}: только Private Island и Garden": "{0} mode: only the Private Island and Garden",
  "Zealot появляются на своём острове с Combat 16, доход с них не посчитан": "Zealots spawn on your own island from Combat 16; income from them is not calculated",
- "Режим {0}: {1}": "{0} mode: {1}"
+ "Режим {0}: {1}": "{0} mode: {1}",
+ " Темп {0}–{1} нор в час — оценка по замерам других игроков, своё число можно вписать в этом же окне.": " A pace of {0}–{1} burrows per hour is an estimate from other players' records; you can enter your own number in this window.",
+ "по твоему темпу ({0} {1} в час, замеров {2}), редкие дропы — по шансам": "by your pace ({0} {1} per hour, {2} records), rare drops by their chances",
+ "по твоим замерам ({0} шт.)": "from your records ({0})"
 }
