@@ -9,6 +9,8 @@ import { searchItems, getNames, translit, ALIASES } from '../items-ru/index.js';
 import { glossaryHits, glossaryText } from '../guides/glossary.js';
 
 const DUNGEON_REQ = { item: 'Только в Dungeons', convert: 'Только как Dungeon item (после превращения у Malik)', old: 'Только у старых копий Dungeon item (превратить больше нельзя)' };
+/** Когда действуют dungeonRequires вещи: «Только в Dungeons», «Только как Dungeon item (после превращения у Malik)»… */
+export const dungeonReqLabel = card => DUNGEON_REQ[dungeonReqKind(card)];
 const strip = s => String(s ?? '').replace(/§./g, '');
 const pct = c => (c == null ? '' : `${+(c * 100).toFixed(c < 0.001 ? 4 : 2)}%`);
 const norm = s => strip(s).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim();
@@ -42,8 +44,12 @@ const TIER_PLAIN = new RegExp(`^(.+?) ${NUM}$`);
 // уровни HotM и HotF, Catacombs: «HotM 7», «Heart of the Mountain tier 7», «Cata 30»
 const LEVEL_RE = /^(hotm|heart of the mountain|хотм|hotf|heart of the forest|cata|catacombs|катакомбы|ката)(?: (?:tier|level|lvl|уровень|тир))? ?(\d{1,2})$/;
 const LEVEL_NODE = { hotm: 'hotm', 'heart of the mountain': 'hotm', хотм: 'hotm', hotf: 'hotf', 'heart of the forest': 'hotf', cata: 'catacombs', catacombs: 'catacombs', катакомбы: 'catacombs', ката: 'catacombs' };
-// Короткие имена боссов Slayer у игроков: «Rev 5», «Tara 4», «Eman T4», «Blaze 2», «Vamp 3» (без «slayer»: «Zombie Slayer 5» — уровень слеера)
-const BOSS_SHORT = { zombie: ['rev'], spider: ['tara'], enderman: ['eman'], blaze: ['blaze'], vampire: ['vamp'], wolf: ['sven'] };
+// Короткие имена боссов Slayer у игроков: «Rev 5», «Tara 4», «Eman T4», «Blaze 2», «Vamp 3», «свен 4», «рев 5» (без «slayer»: «Zombie Slayer 5» —
+// уровень слеера)
+const BOSS_SHORT = {
+  zombie: ['rev', 'рев', 'ревенант'], spider: ['tara', 'тара', 'тарантула'], enderman: ['eman', 'еман', 'эман'], blaze: ['blaze', 'блейз'],
+  vampire: ['vamp', 'вамп'], wolf: ['sven', 'свен'],
+};
 const bossCache = new WeakMap();
 /** Боссы Slayer по тирам: slayer_boss:<вид>:<тир> и как их называют («inferno demonlord», «inferno», «blaze», «blaze slayer») */
 function slayerBosses(cat) {
@@ -109,6 +115,7 @@ export function resolve(cat, query, { limit = 8 } = {}) {
     const tail = id.slice(id.indexOf(':') + 1).toLowerCase();
     const title = norm(n.title || n.name);
     if (tail === nid || tail === `${nid}_npc` || title === nq || title === `${nq} (npc)`) nodeHits.push([0, id]);
+    else if (title === `${nq}s`) nodeHits.push([0.1, id]); // «Fairy Soul» → Fairy Souls (после точного: «Thorn» — босс, а не Thorns)
     else if (!id.startsWith('poi:') && (title.startsWith(`${nq} `) || tail.startsWith(`${nid}_`))) nodeHits.push([0.5, id]);
     else if (title && (title.includes(nq) || (tail.length > 3 && tail.includes(nid)))) nodeHits.push([1, id]);
   }
@@ -126,7 +133,7 @@ export function resolve(cat, query, { limit = 8 } = {}) {
   }
   const poiLast = id => (id.startsWith('poi:') ? 1 : 0); // точки на карте (poi:) — после настоящих узлов
   nodeHits.sort((a, b) => Math.floor(a[0]) - Math.floor(b[0]) || poiLast(a[1]) - poiLast(b[1]) || a[0] - b[0] || a[1].length - b[1].length);
-  for (const [r, id] of nodeHits) if (r < 1) add(id, r ? 'название (начало)' : 'название');
+  for (const [r, id] of nodeHits) if (r < 1) add(id, r === 0.5 ? 'название (начало)' : 'название');
   // названия вещей: точное английское, затем поиск items-ru (русские названия, транслит, жаргон)
   for (const [r, id] of nodeHits) if (r === 2 && !id.startsWith('poi:')) add(id, 'все слова');
   const byName = Object.values(cat.items).filter(c => norm(c.name) === nq);
@@ -140,6 +147,16 @@ export function resolve(cat, query, { limit = 8 } = {}) {
 
 // Совпадения, по которым можно отвечать без уточнения: точный id, синоним, точное название
 const SURE = new Set(['id', 'узел', 'синоним', 'название']);
+const STAR = /(?:^|:)STARRED_/;
+const MINION = /_GENERATOR_\d+$/;
+/** Слова без «'s» и множественного числа: «Necron's» = «necron», «Souls» = «soul» */
+const stems = s => norm(s).split(/[^a-zа-яё0-9']+/).filter(Boolean).map(w => w.replace(/'s$/, '').replace(/'/g, '').replace(/s$/, ''));
+/** Все слова запроса (от 3 букв) — целые слова в названии, id или виде узла: «Wither Blade» не про «Wither Guard (Bladesoul)» */
+function wholeWords(cat, id, query) {
+  const n = cat?.nodes?.[id];
+  const hay = new Set(stems(`${nameOf(cat, id)} ${id.replace(/[_:]/g, ' ')} ${(n?.kind || '').replace(/_/g, ' ')} ${n?.floor ? 'catacombs dungeon floor' : ''}`));
+  return stems(query).filter(w => w.length > 2).every(w => hay.has(w));
+}
 const ROMAN_ALL = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
 /** Числа в запросе или названии: «Sven 4», «Kuudra T6», «F8», «Minion IV» → [4], [6], [8], [4]. Римская цифра — не первым словом («x y», «I need» — не числа) */
 const numbersIn = s => norm(s).split(/[\s_:;'-]+/).filter(Boolean).map((w, i) => {
@@ -163,25 +180,37 @@ export function confident(hits, query, cat) {
   const list = (hits || []).filter(x => !String(x.id).startsWith('poi:'));
   let h = list[0];
   if (!h) return null;
-  if (/^STARRED_/.test(h.id) && !/starred|⚚|звёзд|звезд/i.test(String(query))) h = list.find(x => x.id === h.id.slice(8)) || h;
+  const starAsked = /starred|⚚|звёзд|звезд/i.test(String(query));
+  if (STAR.test(h.id) && !starAsked) h = list.find(x => x.id === h.id.replace(STAR, m => m.replace('STARRED_', ''))) || h;
   if (SURE.has(h.why)) return h;
   const name = cat ? nameOf(cat, h.id) : h.id;
   const nums = numbersIn(query);
   const numsOk = !nums.length || nums.every(n => numbersIn(name).includes(n));
-  if (h.why === 'все слова') return numsOk && list.filter(x => x.why === 'все слова').length === 1 ? h : null;
+  if (h.why === 'все слова') {
+    // ⚚-вариант того же сета — не второй ответ («Shadow Assassin Armor»), если о звезде не спрашивали
+    const all = list.filter(x => x.why === 'все слова');
+    const distinct = all.filter(x => starAsked || !STAR.test(x.id) || !all.some(y => y.id === x.id.replace(STAR, m => m.replace('STARRED_', ''))));
+    return numsOk && distinct.length === 1 && (!cat || wholeWords(cat, h.id, query)) ? h : null;
+  }
   if (h.why !== 'поиск') return null;
   const q = norm(query);
   const alias = ALIASES[q];
   // «starred terminator» → ⚚ Terminator: слово про звезду — не часть названия
-  const words = /^STARRED_/.test(h.id) ? q.replace(/starred|⚚|звёздн[а-яё]*|звездн[а-яё]*/g, ' ').replace(/\s+/g, ' ').trim() : q;
+  const words = STAR.test(h.id) ? q.replace(/starred|⚚|звёздн[а-яё]*|звездн[а-яё]*/g, ' ').replace(/\s+/g, ' ').trim() : q;
   if (alias === h.id || (Array.isArray(alias) && alias.length === 1 && alias[0] === h.id)) return h;
   if (!numsOk) return null;
+  // «Sven 6», «Tara 6» — тир босса, а не миньон Sven Minion VI: миньон — только если о нём спросили
+  if (MINION.test(h.id) && !/minion|миньон|generator|генератор/i.test(q)) return null;
+  // в названии не больше слов, чем в запросе (латиницей — на одно больше: «Juju» → Juju Shortbow): «торн» — не Torn Cloth,
+  // «кат» — не Kat Flower, «The End» — не The End Barn Skin, «Wisp» — не Wisp Upgrade Stone
+  const nameWords = norm(name).replace(/^⚚\s*/, '').split(' ').filter(Boolean).length;
+  const qWords = words.split(' ').filter(Boolean).length;
   if (/[а-яё]/i.test(q)) {
     let ru = '';
     try { ru = norm(getNames(h.id)?.nameRu); } catch { ru = ''; }
-    return ru === q || prefixesOf(translit(words), name) ? h : null;
+    return ru === q || (nameWords <= qWords && prefixesOf(translit(words), name)) ? h : null;
   }
-  return prefixesOf(words, name) ? h : null;
+  return nameWords <= qWords + 1 && prefixesOf(words, name) ? h : null;
 }
 
 const REQ_KEYS = ['req', 'condition', 'where', 'zone', 'note', 'method', 'need', 'chest', 'surface'];
@@ -337,8 +366,21 @@ export function requirementsText(cat, id, { gameMode, depth = 7 } = {}) {
     const parts = node.parts.filter(x => cat.items[x]);
     const main = parts.find(x => /_CHESTPLATE$/.test(x)) || parts[0];
     if (main) {
-      const reqs = [...new Set(parts.flatMap(x => [...(cat.items[x].requires || []), ...(cat.items[x].dungeonRequires || [])].map(r => r.text || nameOf(cat, r.node))))];
-      return [`${tag(cat, id)} — сет: ${parts.map(x => tag(cat, x)).join(', ')}`, `Требования частей: ${reqs.length ? reqs.join('; ') : 'в справочнике нет'}`, '', `Цепочка для ${nameOf(cat, main)}:`, why(cat, main, opts)].join('\n');
+      const reqs = [...new Set(parts.flatMap(x => (cat.items[x].requires || []).map(r => r.text || nameOf(cat, r.node))))];
+      // требования Dungeon item («Только как Dungeon item…: Catacombs 14») — отдельной строкой, как в карточке вещи
+      const dung = new Map();
+      for (const x of parts) {
+        const d = cat.items[x].dungeonRequires || [];
+        if (!d.length) continue;
+        const label = DUNGEON_REQ[dungeonReqKind(cat.items[x])];
+        for (const r of d) (dung.get(label) || dung.set(label, new Set()).get(label)).add(r.text || nameOf(cat, r.node));
+      }
+      return [
+        `${tag(cat, id)} — сет: ${parts.map(x => tag(cat, x)).join(', ')}`,
+        `Требования частей: ${reqs.length ? reqs.join('; ') : dung.size ? 'нет' : 'в справочнике нет'}`,
+        ...[...dung].map(([label, set]) => `${label}: ${[...set].join('; ')}`),
+        '', `Цепочка для ${nameOf(cat, main)}:`, why(cat, main, opts),
+      ].join('\n');
     }
   }
   if (node?.kind === 'pet' && node.pet) {
@@ -360,7 +402,8 @@ export function requirementsText(cat, id, { gameMode, depth = 7 } = {}) {
 export function mechanicCard(cat, query, { edgeCap = 10 } = {}) {
   const out = glossaryHits(query).map(glossaryText);
   // только узлы с уверенным совпадением (или все слова запроса): «Master Mode» не должен приносить карточку Minister
-  const nodes = cat && String(query || '').trim().length >= 2 ? resolve(cat, String(query), { limit: 3 }).filter(h => cat.nodes[h.id] && (SURE.has(h.why) || h.why === 'все слова')) : [];
+  // точки карты (poi:, «Fairy Soul» в Hub) — не механика
+  const nodes = cat && String(query || '').trim().length >= 2 ? resolve(cat, String(query), { limit: 3 }).filter(h => cat.nodes[h.id] && !h.id.startsWith('poi:') && (SURE.has(h.why) || h.why === 'все слова')) : [];
   const seen = new Set();
   for (const h of nodes.slice(0, 2)) {
     out.push(factCard(cat, h.id, { edgeCap }));

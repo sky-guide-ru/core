@@ -196,7 +196,7 @@ test('проверка ответа: перековка в любой фразе
     'Перк в HotM даёт +50 Mining Speed за уровень.',
     'В Heart of the Mountain 17 перков.',
     // веха в жирном пункте — цель, а не число профиля
-    '- **Catacombs 30** — M3 и Shadow Assassin',
+    '- **Catacombs 28** — M3',
     // питомцы справочника и NEU
     'Возьми питомца Golden Dragon.',
     'Blaze pet подойдёт для Kuudra.',
@@ -214,6 +214,100 @@ test('проверка ответа: перековка в любой фразе
     ['Перекуй [[HYPERION|Hyperion]] на Sharpshooter.', /^Sharpshooter$/, /перековки в справочнике нет/],
     ['[[HYPERION|Hyperion]] с перековкой Heroic: +500 Strength.', /^Heroic: 500 Strength$/, /у Hyperion без перековки 150/],
     ['Возьми питомца **Skeleton Dragon** для Dungeons.', /^Skeleton Dragon$/, /питомца в справочнике сайта нет/],
+  ];
+  for (const [t, text, why] of caught) {
+    const r = auditAnswer(t, ctx);
+    assert.equal(r.length, 1, `${t} → ${JSON.stringify(r)}`);
+    assert.match(r[0].text, text, t);
+    assert.match(r[0].why, why, t);
+  }
+});
+
+// Справочник побольше (сверено с ним 28.12.2026): цепочка этажей — Entrance: Combat 15; F1…F7: Catacombs 1, 3, 5, 9, 14, 19, 24 и прошлый этаж;
+// M1…M7: Catacombs 24…36 и прошлый этаж (M1 — после F7). Перековки брони Necrotic и Giant — за одну часть, лука Spiritual; Hyperion требует F7,
+// Juju Shortbow как Dungeon item (после превращения у Malik) — Catacombs 15. Droplet Wisp — один из питомцев Wisp
+const FLOORS = [['F0', 'skill:combat:15'], ['F1', 'catacombs:1'], ['F2', 'catacombs:3'], ['F3', 'catacombs:5'], ['F4', 'catacombs:9'], ['F5', 'catacombs:14'], ['F6', 'catacombs:19'],
+  ['F7', 'catacombs:24'], ['M1', 'catacombs:24'], ['M2', 'catacombs:26'], ['M3', 'catacombs:28'], ['M4', 'catacombs:30'], ['M5', 'catacombs:32'], ['M6', 'catacombs:34'], ['M7', 'catacombs:36']];
+const byRarity = (key, vals) => Object.fromEntries(['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY', 'MYTHIC', 'DIVINE'].map((r, i) => [r, { [key]: vals[i] }]));
+const fullCat = {
+  items: {
+    ...checkCat.items,
+    HYPERION: { id: 'HYPERION', name: 'Hyperion', requires: [{ type: 'floor', node: 'floor:F7', text: 'Catacombs Floor VII' }], dungeon: { item: true } },
+    JUJU_SHORTBOW: { ...checkCat.items.JUJU_SHORTBOW, dungeon: { conversion: { essence: 'DRAGON', amount: 150 } }, dungeonRequires: [{ type: 'catacombs', node: 'catacombs:15', text: 'Catacombs 15' }] },
+  },
+  nodes: {
+    ...checkCat.nodes,
+    'reforge:necrotic': { id: 'reforge:necrotic', kind: 'reforge', title: 'Necrotic', appliesTo: 'ARMOR', stats: byRarity('intelligence', [30, 60, 90, 120, 150, 200, 250]) },
+    'reforge:giant': { id: 'reforge:giant', kind: 'reforge', title: 'Giant', appliesTo: 'ARMOR', stats: byRarity('health', [50, 60, 80, 120, 180, 240, 300]) },
+    'reforge:spiritual': { id: 'reforge:spiritual', kind: 'reforge', title: 'Spiritual', appliesTo: 'BOW', stats: { EPIC: { strength: 20, crit_chance: 10, crit_damage: 37 }, LEGENDARY: { strength: 28, crit_chance: 12, crit_damage: 55 } } },
+    'catacombs:15': { id: 'catacombs:15', kind: 'catacombs_level', title: 'Catacombs 15' },
+    ...Object.fromEntries(FLOORS.flatMap(([f, req]) => [
+      [`floor:${f}`, { id: `floor:${f}`, kind: 'floor', title: f === 'F0' ? 'Entrance' : f }],
+      [req, { id: req, kind: req.startsWith('skill:') ? 'skill_level' : 'catacombs_level', title: req.startsWith('skill:') ? 'Combat 15' : `Catacombs ${req.split(':')[1]}` }],
+    ])),
+  },
+  edges: [
+    ...checkCat.edges.filter(e => !e.to.startsWith('floor:')),
+    ...FLOORS.flatMap(([f, req], i) => [{ from: req, to: `floor:${f}`, type: 'requires', hard: true }, ...(i ? [{ from: `floor:${FLOORS[i - 1][0]}`, to: `floor:${f}`, type: 'requires', hard: true }] : [])]),
+  ],
+};
+neu.set('DROPLET_WISP;1', { name: '§a[Lvl {LVL}] Droplet Wisp' });
+
+test('проверка ответа: условия, остаток, броня на сет, перековка вместе со звёздами, цепочка этажей — не ошибки; выдумки в других формах — ловятся', () => {
+  const member = ownercatMember(); // Combat 47, Catacombs 27, HotM 10, Zombie Slayer 8, Fairy Souls 245, Accessory Power 1009
+  const ctx = { deps: { ...deps, catalog: () => fullCat }, member, analysis: { museum: { status: 'none' } } };
+  const clean = [
+    // условие и остаток — не число профиля
+    'Когда у тебя будет Catacombs 30, иди в M4.',
+    'If you have Combat 50, try Master Mode.',
+    'Тебе осталось 3 уровня Combat до 50.',
+    // «до 20 Mining Speed» — стат перка, а не уровень HotM
+    'HotM 7 даёт до 20 Mining Speed.',
+    // редкость и уровень вокруг имени питомца; Wisp — общее имя нескольких питомцев
+    'Возьми питомца Legendary Golden Dragon.',
+    'Возьми питомца Golden Dragon Legendary.',
+    'Питомец Wisp подойдёт для Crimson Isle.',
+    // перековка брони — на все части; звёзды и бонус Dungeons — сверх перековки
+    'Necrotic на всех 4 частях брони даёт +600 Intelligence.',
+    'Giant на сет даёт +720 Health.',
+    '[[HYPERION|Hyperion]] с Heroic и 5 звёздами даёт +300 Strength.',
+    'В Dungeons перековка Withered даёт +250 Strength.',
+    // две перековки в одной фразе — числа не приписываются чужой
+    'Fabled даёт +60 Strength, а Heroic — +100 Intelligence.',
+    // перековка через двоеточие перед вещью
+    'Spiritual: [[TERMINATOR|Terminator]] получит +28 Strength.',
+    // требования по цепочке этажей: Combat 15 — вход в Dungeons, Hyperion — F7, Juju — Catacombs 15 как Dungeon item
+    'Для F7 нужен Combat 15 и Catacombs 24.',
+    '[[HYPERION|Hyperion]] требует Catacombs 24.',
+    '[[JUJU_SHORTBOW|Juju Shortbow]] требует Catacombs 15.',
+    // кап Foraging 50 поднимается до 57
+    'Foraging 57 — максимум.',
+  ];
+  for (const t of clean) assert.deepEqual(auditAnswer(t, ctx), [], t);
+  const caught = [
+    ['Ты уже Combat 50.', /^Combat 50$/, /в профиле Combat 47/],
+    ['Catacombs 25 — твой уровень.', /^Catacombs 25$/, /в профиле Catacombs 27/],
+    ['Zombie Slayer у тебя 9.', /^Zombie Slayer 9$/, /в профиле Zombie Slayer 8/],
+    [`250 Fairy Souls из ${FAIRY_TOTAL}.`, /250/, /245/],
+    ['Accessory Power is 1200 for you.', /1200/, /1009/],
+    ['Подними HotM до 12.', /^HotM 12$/, /1–10/],
+    ['HotM 10–12 даст ещё перки.', /^HotM 12$/, /1–10/],
+    ['Foraging 58 — максимум.', /^Foraging 58$/, /максимум 57/],
+    ['Heroic даёт +50 Crit Damage.', /^Heroic: 50 Crit Damage$/, /нет Crit Damage/],
+    ['Withered даёт +300 Strength на Legendary мече.', /^Withered: 300 Strength$/, /Legendary/],
+    ['Precise на [[TERMINATOR|Terminator]] даёт +40 Ferocity.', /^Precise: 40 Ferocity$/, /нет Ferocity/],
+    ['Giant даёт +720 Health.', /^Giant: 720 Health$/, /от 50 до 300/],
+    ['Heroic: +500 Strength за 1M coins.', /^Heroic: 500 Strength$/, /от 32 до 40/],
+    ['Great pick: [[HYPERION|Hyperion]] gives +500 Strength.', /^Hyperion: 500 Strength$/, /150/],
+    ['Лучшая перековка для лука — Deadeye.', /^Deadeye$/, /перековки в справочнике нет/],
+    ['Master Mode 7 требует Catacombs 40.', /^M7: Catacombs 40$/, /M7 требует Catacombs 36, M6/],
+    ['Для M7 нужен Cata 40.', /^M7: Cata 40$/, /Catacombs 36/],
+    ['Чтобы зайти на F7, нужен Catacombs 30.', /^F7: Catacombs 30$/, /F7 требует Catacombs 24, F6/],
+    ['F7 доступен с Catacombs 30.', /^F7: Catacombs 30$/, /Catacombs 24/],
+    ['To enter F7 you need Catacombs 30.', /^F7: Catacombs 30$/, /Catacombs 24/],
+    ['Для F7 нужен Catacombs 14.', /^F7: Catacombs 14$/, /Catacombs 24/],
+    ['[[HYPERION|Hyperion]] требует Catacombs 30.', /^Hyperion: Catacombs 30$/, /этаж — с Catacombs 24/],
+    ['[[JUJU_SHORTBOW|Juju Shortbow]] требует Catacombs 20.', /^Juju Shortbow: Catacombs 20$/, /только как dungeon item \(после превращения у malik\): Catacombs 15/],
   ];
   for (const [t, text, why] of caught) {
     const r = auditAnswer(t, ctx);

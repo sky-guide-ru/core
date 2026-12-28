@@ -528,6 +528,9 @@ export const GLOSSARY = {
   plhlegblast_pool: { names: ['Plhlegblast Pool'], kind: 'place', title: 'Plhlegblast Pool', text: 'Особый лавовый пруд на Crimson Isle (за водопадом Blazing Volcano), где ловится Plhlegblast.' },
 };
 
+// Окончание после названия в запросе: множественное число и падежи («Archers», «Berserker», «маги», «магов»), дальше — не буква
+const WORD_END = /^(?:s|es|er|ers|и|ы|а|у|е|ом|ов|ам|ами|ах)?(?![\p{L}\p{N}])/u;
+
 /**
  * Статьи словаря по запросу (русскому или английскому): точное название → начало → вхождение. Общая для коннектора (/mcp, mechanic)
  * и чата советчика: одна и та же статья, а не два разных поиска.
@@ -538,7 +541,8 @@ export function glossaryHits(query, { limit = 4 } = {}) {
   if (q.length < 2) return [];
   return Object.entries(GLOSSARY).map(([key, g]) => {
     const names = [g.title, ...(g.names || []), key].filter(Boolean).map(x => String(x).toLowerCase());
-    const score = names.some(x => x === q) ? 0 : names.some(x => x.startsWith(q) || q.startsWith(x)) ? 1 : names.some(x => x.includes(q)) ? 2 : 9;
+    // запрос начинается с названия — целым словом или с окончанием: «Mage class», «Archers», «маги» — про классы, «Магическая сила» — не про «Маг»
+    const score = names.some(x => x === q) ? 0 : names.some(x => x.startsWith(q) || (q.startsWith(x) && WORD_END.test(q.slice(x.length)))) ? 1 : names.some(x => x.includes(q)) ? 2 : 9;
     return { key, g, score };
   }).filter(x => x.score < 9).sort((x, y) => x.score - y.score).slice(0, limit).map(({ key, g }) => ({ key, g }));
 }

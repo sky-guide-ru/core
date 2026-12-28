@@ -195,3 +195,67 @@ test('requirementsText: сет — части, питомец — его вещ�
   assert.match(livid, /Catacombs 14/);
   assert.match(requirementsText(c, 'hotm:7'), /нет ни требований, ни способов получения.*скажи, что в справочнике сайта этого нет/);
 });
+
+test('resolve и confident: боссы Slayer по-русски, миньон — только по просьбе, короткий запрос — не длинное чужое название', () => {
+  const c = { items: {
+    SVEN_GENERATOR_6: { id: 'SVEN_GENERATOR_6', name: 'Sven Minion VI' }, TORN_CLOTH: { id: 'TORN_CLOTH', name: 'Torn Cloth' }, KAT_FLOWER: { id: 'KAT_FLOWER', name: 'Kat Flower' },
+    END_BARN_SKIN: { id: 'END_BARN_SKIN', name: 'The End Barn Skin' }, JUJU_SHORTBOW: { id: 'JUJU_SHORTBOW', name: 'Juju Shortbow' },
+  }, sources: {}, edges: [], nodes: {
+    'slayer_boss:wolf:4': { title: 'Sven Packmaster IV' }, 'slayer_boss:zombie:5': { title: 'Revenant Horror V' }, 'slayer_boss:spider:4': { title: 'Tarantula Broodfather IV' },
+    'slayer_boss:enderman:4': { title: 'Voidgloom Seraph IV' }, 'slayer_boss:blaze:2': { title: 'Inferno Demonlord II' },
+  } };
+  const top = q => resolve(c, q)[0]?.id;
+  for (const [q, id] of [['свен 4', 'slayer_boss:wolf:4'], ['рев 5', 'slayer_boss:zombie:5'], ['ревенант 5', 'slayer_boss:zombie:5'], ['тара 4', 'slayer_boss:spider:4'],
+    ['еман 4', 'slayer_boss:enderman:4'], ['блейз 2', 'slayer_boss:blaze:2']]) assert.equal(top(q), id, q);
+  // «Sven 6» — тира нет, и это не миньон Sven Minion VI, пока о миньоне не спросили
+  assert.equal(confident([{ id: 'SVEN_GENERATOR_6', why: 'поиск' }], 'Sven 6', c), null);
+  assert.equal(confident([{ id: 'SVEN_GENERATOR_6', why: 'поиск' }], 'Sven Minion 6', c).id, 'SVEN_GENERATOR_6');
+  // в названии не больше слов, чем в запросе (латиницей — на одно больше): «торн» — не Torn Cloth, «кат» — не Kat Flower
+  assert.equal(confident([{ id: 'TORN_CLOTH', why: 'поиск' }], 'торн', c), null);
+  assert.equal(confident([{ id: 'KAT_FLOWER', why: 'поиск' }], 'кат', c), null);
+  assert.equal(confident([{ id: 'END_BARN_SKIN', why: 'поиск' }], 'The End', c), null);
+  assert.equal(confident([{ id: 'JUJU_SHORTBOW', why: 'поиск' }], 'Juju', c).id, 'JUJU_SHORTBOW');
+});
+
+test('confident и mechanicCard: ⚚-сет — не второй ответ, слова запроса — целые слова, «Fairy Soul» — механика, а не точка карты', () => {
+  const c = { items: {}, sources: {}, edges: [], nodes: {
+    'set:SHADOW_ASSASSIN': { id: 'set:SHADOW_ASSASSIN', kind: 'armor_set', title: 'Shadow Assassin' },
+    'set:STARRED_SHADOW_ASSASSIN': { id: 'set:STARRED_SHADOW_ASSASSIN', kind: 'armor_set', title: '⚚ Shadow Assassin' },
+    'mob:WIKI_WITHER_GUARD_BLADESOUL': { id: 'mob:WIKI_WITHER_GUARD_BLADESOUL', kind: 'mob', title: 'Bladesoul' },
+    'feature:fairy_souls': { id: 'feature:fairy_souls', kind: 'feature', title: 'Fairy Souls' },
+    'poi:HUB:190': { id: 'poi:HUB:190', kind: 'poi', title: 'Fairy Soul' },
+    'mob:THORN_BOSS': { id: 'mob:THORN_BOSS', kind: 'mob', title: 'Thorn' },
+    'enchant:thorns': { id: 'enchant:thorns', kind: 'enchant', title: 'Thorns' },
+  } };
+  const sure = q => confident(resolve(c, q), q, c)?.id ?? null;
+  assert.equal(sure('Shadow Assassin Armor'), 'set:SHADOW_ASSASSIN');
+  // «Wither Blade» — не Bladesoul: «blade» — часть другого слова
+  assert.equal(sure('Wither Blade'), null);
+  assert.equal(sure('Fairy Soul'), 'feature:fairy_souls');
+  assert.equal(sure('Thorn'), 'mob:THORN_BOSS', 'точное название раньше множественного: босс, а не Thorns');
+  const card = mechanicCard(c, 'Fairy Soul');
+  assert.match(card, /Fairy Souls/);
+  assert.doesNotMatch(card, /poi:/);
+  // словарь: «Магическая сила» — не класс «Маг»; «Archers», «маги» — классы
+  assert.equal(mechanicCard(c, 'Магическая сила'), '');
+  for (const q of ['Archers', 'маги', 'Mage class']) assert.match(mechanicCard(c, q), /Классы Dungeons/, q);
+});
+
+test('requirementsText: требования Dungeon item у сета — отдельной строкой, как в карточке вещи', () => {
+  const part = (id, name) => ({ id, name, requires: [{ node: 'skill:combat:20', text: 'Combat 20' }], dungeon: { conversion: { essence: 'DRAGON', amount: 100 } },
+    dungeonRequires: [{ node: 'catacombs:14', text: 'Catacombs 14' }], sources: [], labels: {}, from: {} });
+  const c = {
+    items: { SUPERIOR_DRAGON_HELMET: part('SUPERIOR_DRAGON_HELMET', 'Superior Dragon Helmet'), SUPERIOR_DRAGON_CHESTPLATE: part('SUPERIOR_DRAGON_CHESTPLATE', 'Superior Dragon Chestplate') },
+    sources: {}, edges: [],
+    nodes: {
+      'set:SUPERIOR_DRAGON': { id: 'set:SUPERIOR_DRAGON', kind: 'armor_set', title: 'Superior Dragon', parts: ['SUPERIOR_DRAGON_HELMET', 'SUPERIOR_DRAGON_CHESTPLATE'] },
+      'skill:combat:20': { id: 'skill:combat:20', kind: 'skill_level', title: 'Combat 20' }, 'catacombs:14': { id: 'catacombs:14', kind: 'catacombs_level', title: 'Catacombs 14' },
+    },
+  };
+  const t = requirementsText(c, 'set:SUPERIOR_DRAGON');
+  assert.match(t, /Требования частей: Combat 20\n/);
+  assert.match(t, /Только как Dungeon item \(после превращения у Malik\): Catacombs 14/);
+  // у частей только требования Dungeon item — сами по себе «нет»
+  const only = { ...c, items: Object.fromEntries(Object.entries(c.items).map(([k, v]) => [k, { ...v, requires: [] }])) };
+  assert.match(requirementsText(only, 'set:SUPERIOR_DRAGON'), /Требования частей: нет\n/);
+});

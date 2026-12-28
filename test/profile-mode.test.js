@@ -62,3 +62,8 @@ test('капы: Farming и Taming показывают, до скольки мо
   assert.equal(m.skills.mining.capMax, undefined, 'у Mining кап не поднимается');
   assert.equal(m.mode.label, 'Ironman');
 });
+
+test('кап Foraging: 50, поднимается до 57 вехами коллекций и покупками (вики) — так и в подсказке термина', async () => {
+  const { buildTerms } = await import('../src/guides/terms.js');
+  assert.match(buildTerms({}).get('skill.foraging').text, /Максимальный уровень — 57: кап 50 поднимается вехами коллекций Fig Log 9.*Agatha.*Miria\./);
+});
