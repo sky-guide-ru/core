@@ -388,6 +388,28 @@ export function createPlayers(o) {
       return (resp?.profiles || []).filter(p => p.members?.[player.uuid]).map(p => p.cute_name).filter(Boolean);
     },
 
+    /**
+     * Аккаунт игрока на сайте удалён или переименован: его лента и история больше не показываются никому.
+     * Память чистим сразу; files: true — ещё и файлы истории на диске (при удалении аккаунта). Профиль владельца
+     * и игрока, у которого аккаунт всё ещё есть (keepHistory), не трогаем. Ник → uuid без запросов в Hypixel (Mojang и кэш).
+     * @returns {Promise<{ uuid: string|null, views: number, files: number }>}
+     */
+    async forget(name, { files = false } = {}) {
+      const n = String(name || '').trim().toLowerCase();
+      if (!n || n === ownerName() || o.keepHistory?.(name)) return { uuid: null, views: 0, files: 0 };
+      let uuid = null, count = 0;
+      for (const v of views.values()) {
+        if (String(v.player?.name || '').toLowerCase() !== n) continue;
+        uuid = v.player.uuid; count++;
+        v.feed = []; v.history = []; v.historyKey = null;
+      }
+      if (!files || !o.historyFiles?.removePlayer) return { uuid, views: count, files: 0 };
+      if (!uuid) uuid = (await uuidOf(n).catch(() => null))?.uuid || null;
+      const own = String(o.owner().player?.uuid || '').replace(/-/g, '').toLowerCase();
+      if (!uuid || String(uuid).replace(/-/g, '').toLowerCase() === own) return { uuid, views: count, files: 0 };
+      return { uuid, views: count, files: o.historyFiles.removePlayer(uuid) };
+    },
+
     stats() {
       return { views: views.size, rawProfiles: rawProfiles.size, extras: extras.size, keyedLast5min: api.keyedCallsRecent?.() ?? 0, friendBudgetLeft: budgetLeft() };
     },

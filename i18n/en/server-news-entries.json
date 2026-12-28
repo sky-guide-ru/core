@@ -1049,5 +1049,6 @@
  "Статус «в игре» и остров убраны с [главной](overview) и из [Рейтинга](top).": "The in-game status and island were removed from the [home page](overview) and the [Leaderboard](top).",
  "Живая лента и графики роста копятся только у игроков с аккаунтом на сайте.": "The live feed and growth charts are kept only for players with a site account.",
  "Bingo и патчноуты SkyBlock": "Bingo and SkyBlock patch notes",
- "Статус «в игре» у ника позже убран с сайта.": "The in-game status next to the name was later removed from the site."
+ "Статус «в игре» у ника позже убран с сайта.": "The in-game status next to the name was later removed from the site.",
+ "Живая лента и графики роста есть только у аккаунтов сайта с паролем, вход через Discord их не даёт.": "The live feed and growth charts are available only for site accounts with a password; Discord sign-in does not include them."
 }

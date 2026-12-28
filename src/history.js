@@ -104,6 +104,19 @@ export function createHistoryFiles(dir) {
         fs.renameSync(f + '.tmp', f);
       } catch (e) { console.warn('[история]', e.message); }
     },
+    /** Стереть все файлы истории одного игрока (`${uuid}_${профиль}.json`); возвращает число стёртых */
+    removePlayer(uuid) {
+      const id = String(uuid || '').replace(/-/g, '').toLowerCase();
+      if (!dir || !/^[0-9a-f]{32}$/.test(id)) return 0;
+      let n = 0;
+      try {
+        for (const name of fs.readdirSync(dir)) {
+          if (!name.toLowerCase().startsWith(`${id}_`) || !/\.json(\.tmp)?$/.test(name)) continue;
+          try { fs.unlinkSync(path.join(dir, name)); n++; } catch (e) { console.warn('[история]', e.message); }
+        }
+      } catch { /* папки ещё нет */ }
+      return n;
+    },
     /** Сколько места занимают все файлы истории (для страницы «Сервер») */
     size() {
       if (!dir) return { files: 0, bytes: 0 };

@@ -108,3 +108,16 @@ test('история друга с аккаунтом пишется на дис
   assert.ok(files.size().bytes > 0);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+test('removePlayer стирает файлы истории только этого игрока', async () => {
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const { createHistoryFiles } = await import('../src/history.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hist-'));
+  const h = createHistoryFiles(dir);
+  const a = 'a'.repeat(32), b = 'b'.repeat(32);
+  h.save(`${a}_p1`, [{ t: 1 }]); h.save(`${a}_p2`, [{ t: 1 }]); h.save(`${b}_p1`, [{ t: 1 }]);
+  assert.equal(h.removePlayer('не uuid'), 0);
+  assert.equal(h.removePlayer(a), 2);
+  assert.deepEqual(fs.readdirSync(dir), [`${b}_p1.json`]);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
