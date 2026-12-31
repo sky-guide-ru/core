@@ -53,7 +53,7 @@ export const ALIASES = {
   aotv: 'ASPECT_OF_THE_VOID', аотв: 'ASPECT_OF_THE_VOID', aots: 'AXE_OF_THE_SHREDDED', аотс: 'AXE_OF_THE_SHREDDED',
   aotj: 'ASPECT_OF_THE_JERRY', aotl: 'ASPECT_OF_THE_LEECH_1', aspect: ['ASPECT_OF_THE_END', 'ASPECT_OF_THE_VOID', 'ASPECT_OF_THE_DRAGON'],
   // Данж-оружие
-  hype: 'HYPERION', hyp: 'HYPERION', hyperion: 'HYPERION', гипа: 'HYPERION', гипер: 'HYPERION', хипа: 'HYPERION', хайп: 'HYPERION',
+  hype: 'HYPERION', hyp: 'HYPERION', hyperion: 'HYPERION', гипа: 'HYPERION', гипер: 'HYPERION', хипа: 'HYPERION', хайп: 'HYPERION', хупер: 'HYPERION',
   гиперион: 'HYPERION', хайпа: 'HYPERION', valk: 'VALKYRIE', валька: 'VALKYRIE', валя: 'VALKYRIE', валк: 'VALKYRIE',
   сцилла: 'SCYLLA', астрея: 'ASTRAEA', term: 'TERMINATOR', терм: 'TERMINATOR', терма: 'TERMINATOR', термик: 'TERMINATOR',
   juju: 'JUJU_SHORTBOW', джуджу: 'JUJU_SHORTBOW', жужу: 'JUJU_SHORTBOW', gs: 'GIANTS_SWORD', гс: 'GIANTS_SWORD',

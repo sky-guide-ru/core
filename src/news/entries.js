@@ -14,6 +14,15 @@
 
 export const NEWS = [
   {
+    id: '2026-12-31-hints', date: '2026-12-31', kind: 'fix', title: 'Подсказки к терминам сверены с вики',
+    items: [
+      'Strength даёт +1% урона оружием и стрелами за каждую единицу.',
+      'Fairy Souls: всего 295, каждые 5 сдаются Tia the Fairy за 10 SkyBlock XP.',
+      'Taming и Farming на [Прогрессе](skills#skills): максимум 60, кап поднимают George и Anita.',
+      'Accessory Bag, Attributes и Soulflow: откуда берутся слоты, шарды и запас.',
+    ],
+  },
+  {
     id: '2026-12-28-kings', date: '2026-12-28', kind: 'new', title: 'King Talisman: с кем осталось поговорить',
     items: [
       'В карточке King Talisman в [вики](wiki) отмечаются короли, с которыми уже был разговор.',

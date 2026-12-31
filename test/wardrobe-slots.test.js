@@ -54,7 +54,10 @@ test('советчик отвечает про «слот 5»: инструме�
   const w = h.get_gear({ section: 'wardrobe' });
   const s5 = w.slots.find(s => s.slot === 5);
   assert.match(s5.label, /слот гардероба 5 «Dungeons»/);
-  assert.match(s5.wither, /4\/4 частей Wither вперемешку \(Necron \+ Maxor\), бонус Witherborn полный/);
+  assert.match(s5.wither, /4\/4 частей Wither вперемешку \(Necron \+ Maxor\)/);
+  // работает ли Witherborn на частях разных семейств, вики не пишет (сверено 28.12.2026): инструмент этого не утверждает
+  assert.doesNotMatch(s5.wither, /Witherborn/);
+  assert.match(w.note, /не подтверждено/);
   assert.deepEqual(s5.pieces.map(p => p.part), ['шлем', 'нагрудник', 'поножи', 'ботинки']);
   assert.match(s5.pieces[0].name, /Necron's Helmet/);
   assert.equal(w.dungeonSet, 'слот гардероба 5 «Dungeons»');

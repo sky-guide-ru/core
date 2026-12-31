@@ -76,7 +76,7 @@ test('советчик: зовёт ИИ только при изменениях
   let now = Date.UTC(2026, 10, 22, 12);
   const clock = () => now;
   const client = createMockClient({ clock });
-  const live = createLiveAdvisor({ client, clock, deps: { priceOf: id => PRICES[id] || 0 } });
+  const live = createLiveAdvisor({ diagnosis: true, client, clock, deps: { priceOf: id => PRICES[id] || 0 } });
   const m = ownercatMember();
 
   const r1 = await live.update({ member: m, analysis: analyze(m) });
@@ -247,7 +247,7 @@ test('быстрый чат: сводка уже содержит урон ор�
 test('друзья: свой чат, свой дневной лимит, без автосоветов владельца', async () => {
   let now = Date.UTC(2026, 10, 22, 12);
   const clock = () => now;
-  const live = createLiveAdvisor({ client: createMockClient({ clock }), clock, friendDailyUsd: 0.000001, deps: { priceOf: id => PRICES[id] || 0 } });
+  const live = createLiveAdvisor({ diagnosis: true, client: createMockClient({ clock }), clock, friendDailyUsd: 0.000001, deps: { priceOf: id => PRICES[id] || 0 } });
   const m = ownercatMember();
   await live.update({ member: m, analysis: analyze(m) });
   assert.ok(live.getState().advice, 'владелец получил автосовет');
@@ -300,7 +300,9 @@ test('рамки советчика: подмена инструкций без 
   now += 6000;
   await live.ask('Что качать?');
   const chatCall = mock.log.at(-1).params;
-  assert.equal(chatCall.max_tokens, 1200);
+  // Haiku думает на effort medium: потолок вместе с рассуждением 2500 токенов (28.12.2026, вместо low и 1200)
+  assert.equal(chatCall.max_tokens, 2500);
+  assert.equal(chatCall.output_config.effort, 'medium');
   assert.match(chatCall.system.map(b => b.text).join('\n'), /только про Hypixel SkyBlock/);
 
   // у друга 2 вопроса в день
@@ -389,7 +391,7 @@ test('кооп: совет по открытому профилю соседа �
   let now = Date.UTC(2026, 10, 22, 12);
   const clock = () => now;
   const client = createMockClient({ clock });
-  const live = createLiveAdvisor({ client, clock, deps: { priceOf: id => PRICES[id] || 0 } });
+  const live = createLiveAdvisor({ diagnosis: true, client, clock, deps: { priceOf: id => PRICES[id] || 0 } });
   const mine = ownercatMember();
   await live.update({ member: mine, analysis: analyze(mine) });
   const ownAdvice = live.getState().advice;
@@ -423,7 +425,7 @@ test('кооп: совет по открытому профилю соседа �
 test('кооп: друг на своём профиле получает свой совет из своего лимита', async () => {
   let now = Date.UTC(2026, 10, 22, 12);
   const clock = () => now;
-  const live = createLiveAdvisor({ client: createMockClient({ clock }), clock, friendDailyUsd: 0.000001, deps: { priceOf: id => PRICES[id] || 0 } });
+  const live = createLiveAdvisor({ diagnosis: true, client: createMockClient({ clock }), clock, friendDailyUsd: 0.000001, deps: { priceOf: id => PRICES[id] || 0 } });
   const m = ownercatMember();
   const nighto = { name: 'Nightowl', owner: false };
   const view = { member: { ...m, uuid: 'n'.repeat(32) }, analysis: analyze(m), name: 'Nightowl', profile: 'Zucchini', self: true };
@@ -467,7 +469,7 @@ test('диагноз: цены и шаги плана не повод для н�
   let now = Date.UTC(2026, 10, 22, 12);
   const clock = () => now;
   let price = 1000;
-  const live = createLiveAdvisor({ client: createMockClient({ clock }), clock, deps: { priceOf: () => price } });
+  const live = createLiveAdvisor({ diagnosis: true, client: createMockClient({ clock }), clock, deps: { priceOf: () => price } });
   const m = ownercatMember();
   assert.equal((await live.update({ member: m, analysis: analyze(m) })).check.call, true);
   now += 5 * 60 * MIN;
@@ -494,7 +496,7 @@ test('диагноз: в сводку для ИИ идут «куда ушло �
     { t: now - H, coins: 3e6, nw: 1.1e9, cata: 27.1, floors: 100, kuudra: 1, skills: { [farmingMax]: 9000, combat: 1500 }, slayers: { zombie: 10 } },
   ];
   const client = createMockClient({ clock: () => now });
-  const live = createLiveAdvisor({ client, clock: () => now, deps: { priceOf: () => 0, history: () => pts } });
+  const live = createLiveAdvisor({ diagnosis: true, client, clock: () => now, deps: { priceOf: () => 0, history: () => pts } });
   await live.update({ member: m, analysis: analyze(m) });
   const sent = client.log.find(x => x.params.output_config?.format).params.messages[0].content.map(c => c.text).join('\n');
   assert.match(sent, /# Куда ушло время/);

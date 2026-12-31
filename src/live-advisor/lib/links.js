@@ -9,9 +9,14 @@ const LINK = /\[\[([^\]|\n]{1,80})(?:\|([^\]\n]{1,80}))?\]\]/g;
 const BOLD = /\*\*([^*\n]{2,60})\*\*/g;
 const strip = s => String(s || '').replace(/§./g, '').trim();
 const norm = s => strip(s).replace(/[’`]/g, '\'').replace(/\s+/g, ' ').toLowerCase();
-const ENTITY = /\((NPC|Monster|Sea Creature|Boss|Miniboss|Creature|Mayor|Animal)\)$/;
-// Слова, которые в ответе почти всегда значат не предмет («Hot» Kuudra, «Combat», «Rift»…)
-const EXTRA_STOP = new Set(['Hot', 'Rift', 'Garden', 'Dungeon', 'Master', 'Slayer', 'Kuudra', 'Catacombs', 'Bazaar', 'Auction', 'Power', 'Essence', 'Recipe', 'Reforge', 'Booster Cookie Menu', 'Mage', 'Archer', 'Tank', 'Healer', 'Berserk']);
+// Мобы, боссы и NPC в базе NEU — тоже «предметы» (их головы): «Shadow Assassin (MINIBOSS)», «Barbarian Duke X (Rift NPC)». Это не карточка предмета
+const ENTITY = /\(((Rift|Event|Retired|Disgraced Special) )?(NPC|Monster|Sea Creature|Boss|Miniboss|Creature|Mayor|Animal)\)$/i;
+const ENTITY_ID = /_(NPC|MONSTER|SC|MINIBOSS|BOSS)$/;
+export const isEntity = (id, name) => ENTITY_ID.test(String(id || '')) || ENTITY.test(strip(name));
+// Слова, которые в ответе почти всегда значат не предмет («Hot» Kuudra, «Combat», «Rift», сундук данжа — не Chest)
+const EXTRA_STOP = new Set(['Hot', 'Rift', 'Garden', 'Dungeon', 'Master', 'Slayer', 'Kuudra', 'Catacombs', 'Bazaar', 'Auction', 'Power', 'Essence', 'Recipe', 'Reforge', 'Booster Cookie Menu', 'Mage', 'Archer', 'Tank', 'Healer', 'Berserk', 'Chest']);
+const PET = /^\[Lvl \{LVL\}\]\s*/;
+const PIECE = / (helmet|chestplate|leggings|boots)$/;
 
 /** Индекс названий: норм. название → { id, name, words }. Строится один раз на базу NEU. */
 const indexCache = new WeakMap();
@@ -34,10 +39,12 @@ export function nameIndex(items) {
   };
   for (const [id, it] of items) {
     let name = strip(it?.name);
-    if (!name || ENTITY.test(name) || /^Enchanted Book$|Skin$|^\d+$/.test(name) || id.startsWith('PET_SKIN')) continue;
+    if (!name || isEntity(id, name) || /^Enchanted Book$|Skin$|^\d+$/.test(name) || id.startsWith('PET_SKIN')) continue;
     const pet = /^\[Lvl \{LVL\}\]\s*(.+)$/.exec(name);
     if (pet) name = pet[1];
     else if (name.startsWith('[')) continue;
+    // питомец из одного слова (Blaze, Wolf, Spider) в тексте почти всегда моб или Slayer, а не питомец
+    if (pet && !/\s/.test(name)) continue;
     if (STOP.has(name) || EXTRA_STOP.has(name)) continue;
     put(name, id);
     // «Necron's Blade (Unrefined)» → и «Necron's Blade», если так не называется другой предмет
@@ -94,33 +101,113 @@ export function linkPlainNames(text, idx) {
   }).join('');
 }
 
+/** Подпись без звёзд, количества и пометок в скобках: «Terminator (5★)» → «terminator», «8× Hot Potato Book» → «hot potato book» */
+const cleanLabel = s => norm(String(s || '').replace(/\([^)]*\)/g, ' ').replace(/[★✪➊➋➌➍➎]/g, ' ').replace(/^\s*\d+\s*[×x]\s*/i, '').replace(/\s+\d+\s*[★]?\s*$/, ''));
+const plainName = s => norm(String(s || '').replace(PET, '')).replace(/\s*\([^)]*\)\s*$/, '');
+
 /**
+ * Подходит ли подпись ссылки к предмету: то же название (или во множественном числе), с приставкой перековки («Heroic Aspect of the Void»),
+ * сет вместо части («Necron's Armor» → нагрудник), начало названия («Juju», «Hype»), сокращение по первым буквам (AOTE, HPB), русская подпись.
+ * Иначе модель поставила чужой ID: «[[THEORETICAL_HOE_SUNFLOWER_3|Blessed]]» — перековка, а не мотыга.
+ */
+export function labelFits(itemName, label) {
+  const raw = String(label || '').trim();
+  if (!raw) return true;
+  if (/[А-Яа-яЁё]/.test(raw)) return true; // русское прозвище («Терма») проверяется отдельно по поиску
+  const n = plainName(itemName), l = cleanLabel(raw);
+  if (!n || !l) return false;
+  if (l === n || l === `${n}s` || l === `${n}es` || n === `${l}s`) return true;
+  const lw = l.split(' '), nw = n.split(' ');
+  if (l.endsWith(` ${n}`) && lw.length - nw.length <= 3) return true;
+  if (PIECE.test(n) && / armor$/.test(l) && l.replace(/ armor$/, '') === n.replace(PIECE, '')) return true;
+  if (l.length >= 4 && n.startsWith(l)) return true;
+  if (/^[A-Z]{2,6}$/.test(raw) && nw.map(w => w.replace(/[^a-z]/g, '')[0] || '').join('') === l) return true;
+  return false;
+}
+
+/**
+ * Ссылки в ответе: проверяет каждую [[ID|Название]], жирные и обычные названия. unknown — подписи ссылок и жирные названия вида
+ * «… Chestplate», «… Artifact», которых нет в базе предметов; badIds — ссылки с id, которого нет ни в базе, ни в NEU
+ * ([[SKELETON_DRAGON;4|Skeleton Dragon]]). И то и другое досматривает проверка ответа (check.js): сеты, мобы, NPC.
  * @param {string} text
  * @param {{ getItemRu?: (id: string) => any, searchItems?: (q: string, o?: object) => any[], neuItems?: () => Map }} deps
+ * @returns {{ text: string, unknown: string[], badIds: { id: string, label: string }[] }}
  */
-export function linkItems(text, deps = {}) {
-  if (!text || typeof text !== 'string') return text;
+// Последние разборы: проверка ответа (check.js) и показ (linkItems) разбирают один и тот же текст
+const recent = new WeakMap();
+export function resolveLinks(text, deps = {}) {
+  if (!text || typeof text !== 'string') return { text, unknown: [], badIds: [] };
+  const memo = recent.get(deps) || new Map();
+  if (memo.has(text)) { const r = memo.get(text); return { text: r.text, unknown: [...r.unknown], badIds: [...r.badIds] }; }
+  const r = resolveLinksNow(text, deps);
+  memo.set(text, r);
+  if (memo.size > 8) memo.delete(memo.keys().next().value);
+  recent.set(deps, memo);
+  return { text: r.text, unknown: [...r.unknown], badIds: [...r.badIds] };
+}
+
+function resolveLinksNow(text, deps) {
+  const unknown = [];
+  const badIds = [];
   const idx = (() => { try { return nameIndex(deps.neuItems?.()); } catch { return null; } })();
-  const byId = id => { try { return deps.getItemRu?.(id) || (deps.neuItems?.()?.get(id) ? { id, nameEn: strip(deps.neuItems().get(id).name) } : null); } catch { return null; } };
+  const neuName = id => { try { return deps.neuItems?.()?.get(id)?.name || null; } catch { return null; } };
+  const byId = id => {
+    try {
+      const nn = neuName(id);
+      if (isEntity(id, nn)) return null;
+      const it = deps.getItemRu?.(id);
+      if (it) return { id: it.id || id, nameEn: it.nameEn || strip(nn || '').replace(PET, '') || id };
+      return nn ? { id, nameEn: strip(nn).replace(PET, '') } : null;
+    } catch { return null; }
+  };
   // Точное совпадение названия: «Maddox» не должен стать «Maddox Badphone»
+  const seen = new Map();
   const byName = name => {
     const n = norm(name);
     if (!n) return null;
     const hit = idx?.byName.get(n) || idx?.byName.get(n.replace(/e?s$/, ''));
     if (hit) return { id: hit.id, nameEn: hit.name };
-    try { return (deps.searchItems?.(name, { limit: 3 }) || []).find(x => norm(x.nameEn) === n) || null; } catch { return null; }
+    // Поиск медленный (десятки мс): только для латинского названия, один раз на название.
+    // «**13,1M**», «**Что тянет вниз:**» точным английским названием предмета быть не могут
+    if (!/^[A-Za-z][A-Za-z0-9' .&()-]*$/.test(strip(name))) return null;
+    if (seen.has(n)) return seen.get(n);
+    // питомец из одного слова (Blaze, Wolf) по одному названию не угадываем: это почти всегда моб или Slayer
+    let r = null;
+    try { r = (deps.searchItems?.(name, { limit: 3 }) || []).find(x => norm(x.nameEn) === n && !isEntity(x.id, x.nameEn) && !(String(x.id).includes(';') && !/\s/.test(n))) || null; } catch { r = null; }
+    seen.set(n, r);
+    return r;
   };
+  // Русская подпись: если поиск знает предмет с ровно таким русским названием, ссылка ведёт на него
+  const byRu = label => { try { return (deps.searchItems?.(label, { limit: 5 }) || []).find(x => x.nameRu && norm(x.nameRu) === norm(label)) || null; } catch { return null; } };
+  const generic = it => STOP.has(strip(it.nameEn)) || EXTRA_STOP.has(strip(it.nameEn));
   const link = (it, label) => `[[${it.id}|${(label || it.nameEn || it.id).replace(/[[\]|]/g, '')}]]`;
-  let out = text.replace(LINK, (_, rawId, label) => {
+  const ITEMISH = / (Helmet|Chestplate|Leggings|Boots|Armor|Sword|Bow|Shortbow|Longbow|Staff|Wand|Sceptre|Scepter|Blade|Axe|Pickaxe|Drill|Hoe|Rod|Talisman|Ring|Artifact|Relic|Necklace|Cloak|Belt|Gloves|Gauntlet|Bracelet|Dagger|Katana|Cleaver|Claymore|Mask|Crown|Goggles)$/;
+  const miss = label => { const l = strip(label).replace(/\s*\([^)]*\)\s*$/, ''); if (ITEMISH.test(l) && !unknown.includes(l)) unknown.push(l); };
+  // ****X**** → **X**: модель иногда удваивает выделение
+  let out = text.replace(/\*{3,}([^*\n]{1,80}?)\*{3,}/g, '**$1**');
+  out = out.replace(LINK, (m, rawId, label, off, all) => {
     const id = rawId.trim().toUpperCase().replace(/\s+/g, '_');
-    const it = /^[A-Z0-9_:;-]+$/.test(id) ? byId(id) : null;
-    if (it) return link(it, label?.trim());
-    const guess = byName(label || rawId);
-    if (guess) return link(guess, label?.trim());
-    return `**${(label || rawId).trim()}**`;
+    const lab = label?.trim();
+    // питомец-однословка перед «Slayer»: [[BLAZE;4|Blaze]] Slayer — это босс, а не питомец
+    const slayerNext = /^\s*(Slayer|слеер|слэер|босс)/i.test(all.slice(off + m.length, off + m.length + 12));
+    let it = /^[A-Z0-9_:;-]+$/.test(id) ? byId(id) : null;
+    if (it && (generic(it) || (slayerNext && id.includes(';')))) it = null;
+    if (it && lab && /[А-Яа-яЁё]/.test(lab)) { const ru = byRu(lab); if (ru && ru.id !== it.id) it = ru; }
+    if (it && labelFits(it.nameEn, lab)) return link(it, lab);
+    const guess = slayerNext ? null : byName(lab || rawId);
+    if (guess && !generic(guess)) return link(guess, lab);
+    miss(lab || rawId);
+    // id в виде id предмета, которого нет ни в базе, ни в NEU: модель могла его выдумать (кто это — решает check.js)
+    if (idx && /^[A-Z0-9_]+(?:;\d+)?$/.test(id) && !neuName(id)) badIds.push({ id, label: (lab || rawId).trim() });
+    return `**${(lab || rawId).trim()}**`;
   });
   // Жирное точное название → ссылка целиком (без звёздочек)
-  out = out.replace(BOLD, (m, name) => { const it = byName(name); return it ? link(it, name.trim()) : m; });
+  out = out.replace(BOLD, (m, name) => { const it = byName(name); if (it && !generic(it)) return link(it, name.trim()); miss(name); return m; });
   // Остальные названия в тексте
-  return linkPlainNames(out, idx);
+  return { text: linkPlainNames(out, idx), unknown, badIds };
+}
+
+/** Ответ советчика с кликабельными предметами (см. resolveLinks) */
+export function linkItems(text, deps = {}) {
+  return resolveLinks(text, deps).text;
 }

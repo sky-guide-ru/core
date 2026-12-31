@@ -130,7 +130,7 @@
  "Звёзды предмета": "Item stars",
  "Улучшение предметов данжей за Essence: каждая звезда +10% статов в данже. 5 звёзд обычные, дальше Master Stars.": "Upgrading dungeon items with Essence: each star gives +10% stats in dungeons. 5 normal stars, then Master Stars.",
  "Атрибуты на снаряжении Kuudra и Crimson Isle. Повышаются слиянием и шардами.": "Attributes on Kuudra and Crimson Isle gear. Raised by fusion and shards.",
- "{0} Максимум — {1} уровень.": "{0} Max level is {1}.",
+ "{0} Максимальный уровень — {1}.": "{0} Max level is {1}.",
  "Мэр {0}": "Mayor {0}",
  "Мэр SkyBlock ({0}). {1}": "SkyBlock mayor ({0}). {1}",
  "Перк мэра: {0}. {1}": "Mayor perk: {0}. {1}",
@@ -178,5 +178,12 @@
  "Стат с 0.28: каждая единица даёт +1% опыта питомцам. Источники складываются: Taming (+1 за уровень), предметы Growth Boost, Cretan и Hephaestus Urn, Beastmaster Crest, перк Diana и другие.": "Stat since 0.28: each point gives +1% pet XP. Sources add up: Taming (+1 per level), Growth Boost items, Cretan and Hephaestus Urn, Beastmaster Crest, Diana's perk and more.",
  "Стат до 0.28 (шанс получить питомца получше); теперь заменён на Pet Growth. Остался в названии Pet Luck Potion.": "Stat before 0.28 (chance of a better pet); now replaced by Pet Growth. It remains in the name Pet Luck Potion.",
  "Увеличивает почти весь дроп с мобов: 100 Magic Find — вдвое больше.": "Increases almost all mob drops: 100 Magic Find means twice as many.",
- "Запас, как мана, для лечащих вещей и чар: сам восполняется на 5% в секунду.": "A resource, like mana, for healing items and enchantments: it regenerates 5% per second on its own."
+ "Запас, как мана, для лечащих вещей и чар: сам восполняется на 5% в секунду.": "A resource, like mana, for healing items and enchantments: it regenerates 5% per second on its own.",
+ "Навык фермерства: растёт за урожай. Даёт Health и Farming Fortune.": "Farming skill: grows from harvesting crops. Gives Health and Farming Fortune.",
+ "Увеличивает урон оружием и стрелами: каждая единица Strength даёт +1% урона.": "Increases weapon and arrow damage: each point of Strength gives +1% damage.",
+ "Запас, как мана, для способностей предметов Enderman Slayer и для Overflow Mana. Пополняется, если съесть Soulflow: её делают миньоны с Soulflow Engine.": "A pool, like mana, for Enderman Slayer item abilities and for Overflow Mana. Refilled by consuming Soulflow, which minions with a Soulflow Engine produce.",
+ "Сумка для аксессуаров (talismans, rings, artifacts). Работают только аксессуары внутри неё; каждый даёт Accessory Power. Слоты дают коллекция Redstone Dust, Redstone Miner, Jacobus за монеты и улучшения профиля у Elizabeth.": "Bag for accessories (talismans, rings, artifacts). Only accessories inside it work; each gives Accessory Power. Slots come from the Redstone Dust collection, Redstone Miner, Jacobus for coins and Elizabeth's profile upgrades.",
+ "Постоянные бонусы из Attribute Shards. Шарды дают Hunting, боссы и сундуки Kuudra и данжей; поглощение шарда (Syphon) поднимает атрибут до 10 уровня.": "Permanent bonuses from Attribute Shards. Shards come from Hunting and from Kuudra and Dungeons bosses and chests; absorbing a shard (Syphon) raises an attribute up to level 10.",
+ "{0} Максимальный уровень — {1}: кап {2} поднимается {3}.": "{0} Max level is {1}: the cap of {2} is raised {3}.",
+ "Спрятанные души на островах, всего {0}. Каждые {1} сдаются Tia the Fairy в Wilderness (Hub): {2} SkyBlock XP за обмен, а часть обменов открывает слот Backpack.": "Hidden souls on the islands, {0} in total. Every {1} are handed in to Tia the Fairy in the Wilderness (Hub): {2} SkyBlock XP per exchange, and some exchanges unlock a Backpack slot."
 }

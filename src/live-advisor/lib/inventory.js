@@ -5,6 +5,7 @@ import { fmtCoins } from './util.js';
 import { isGuiItem } from '../../lib/gui-items.js';
 import { tx } from '../../../i18n/msg.js';
 import { KUUDRA_ARMOR_RE } from '../../catalog/armor.js';
+import { itemType, bowProps } from '../../calc/kit.js';
 
 const COLOR = /§[0-9a-fk-or]/gi;
 const strip = s => String(s || '').replace(COLOR, '');
@@ -46,7 +47,8 @@ export function loreStats(lore = []) {
     const m = strip(line).match(/^([A-Z][A-Za-z' ]{1,30}): ([+-]?[\d,]+(?:\.\d+)?)(%?)(?:\s|$)/);
     if (!m) continue;
     const key = m[1].trim();
-    if (/^(Requires|Cost|Kills|Cooldown|Mana Cost|Soulflow Cost|Item Ability|Ability|Combat Lv|Slayer)/i.test(key)) continue;
+    // Gear Score — оценка вещи в Dungeons, а не стат
+    if (/^(Requires|Cost|Kills|Cooldown|Mana Cost|Soulflow Cost|Item Ability|Ability|Combat Lv|Slayer|Gear Score)/i.test(key)) continue;
     if (out[key] == null) out[key] = Number(m[2].replace(/,/g, ''));
   }
   return out;
@@ -134,17 +136,32 @@ export function wornStats(member) {
   return sum;
 }
 
-const isWeapon = it => {
+export const isWeapon = it => {
   const last = strip(it.lore?.[it.lore.length - 1] || '');
   return /\b(SWORD|BOW|LONGSWORD|WAND|STAFF|DAGGER|FISHING WEAPON|GAUNTLET)\b/.test(last);
 };
 
 /**
- * Сравнение оружия: итоговые статы из лора + оценка урона за удар вместе со статами надетой брони и экипировки.
- * Формула SkyBlock без учёта скиллов, питомца, силы аксессуаров и множителей способностей:
- * обычный удар = (5 + Damage) × (1 + Strength/100), крит = обычный × (1 + Crit Damage/100).
+ * Как сайт считает урон оружия: bow — лук (оценка — одна стрела), mage — оружие мага (бьёт способностью, удар не оцениваем),
+ * hybrid — ближний бой и способность, melee — ближний бой. Роль — из справочника (labels.role карточки), без него — по типу в лоре.
  */
-export function compareWeapons(member, { value } = {}) {
+export function weaponRole(it, cat) {
+  const roles = cat?.items?.[it?.id]?.labels?.role || [];
+  if (itemType(it) === 'BOW' || (roles.includes('archer') && !roles.includes('melee'))) return 'bow';
+  if (roles.includes('mage')) return roles.includes('melee') ? 'hybrid' : 'mage';
+  return 'melee';
+}
+export const ROLE_RU = { bow: 'лук: урон одной стрелы', mage: 'оружие мага: урон способности, удар не главное', hybrid: 'ближний бой и способность', melee: 'ближний бой' };
+
+/**
+ * Сравнение оружия: итоговые статы из лора + оценка удара вместе со статами надетой брони и экипировки.
+ * Формула SkyBlock (calc/damage.js) без скиллов, питомца, силы аксессуаров и способностей:
+ * обычный удар = (5 + Damage) × (1 + Strength/100), крит = обычный × (1 + Crit Damage/100). У лука это одна стрела
+ * (лор «Divides your Crit Chance by N» делит шанс крита), у оружия мага удар не считаем: его урон — способность.
+ * @param {{ value?: Function, catalog?: Object|null, limit?: number }} [o]  catalog — справочник: роль оружия (labels.role);
+ *   limit — сколько оружия вернуть (оружие мага идёт в конце, поэтому классу мага нужен весь список)
+ */
+export function compareWeapons(member, { value, catalog = null, limit = 12 } = {}) {
   const worn = wornStats(member);
   const seen = new Set();
   const list = [];
@@ -154,13 +171,18 @@ export function compareWeapons(member, { value } = {}) {
     if (seen.has(key)) continue;
     seen.add(key);
     const s = loreStats(it.lore);
+    const role = weaponRole(it, catalog);
+    const base = { ...compactItem(it, { value }), kind: role, role: ROLE_RU[role] };
+    if (role === 'mage') { list.push({ ...base, estimate: null }); continue; }
     const dmg = s.Damage || 0, str = (s.Strength || 0) + (worn.Strength || 0), cd = (s['Crit Damage'] || 0) + (worn['Crit Damage'] || 0);
     const hit = (5 + dmg) * (1 + str / 100);
+    const cc = (s['Crit Chance'] || 0) + (worn['Crit Chance'] || 0), div = role === 'bow' ? bowProps(it.lore || []).critDiv : 1;
     list.push({
-      ...compactItem(it, { value }),
-      estimate: { hit: Math.round(hit), crit: Math.round(hit * (1 + cd / 100)), withStrength: str, withCritDamage: cd, critChance: (s['Crit Chance'] || 0) + (worn['Crit Chance'] || 0) },
+      ...base,
+      estimate: { hit: Math.round(hit), crit: Math.round(hit * (1 + cd / 100)), withStrength: str, withCritDamage: cd, critChanceFromGear: div > 1 ? Math.round(cc / div) : cc, ...(div > 1 ? { critChanceNote: `лор делит Crit Chance на ${div}` } : {}) },
     });
   }
-  list.sort((a, b) => b.estimate.crit - a.estimate.crit);
-  return { wornStats: worn, weapons: list.slice(0, 12), note: 'Оценка урона по статам оружия + надетой брони и экипировки. Без скиллов, питомца, силы аксессуаров, зелий и способностей (у Terminator/Hyperion урон способностей считается иначе). Подходит для сравнения оружия между собой.' };
+  // сначала то, что оценено ударом (по криту), оружие мага — после
+  list.sort((a, b) => (b.estimate?.crit ?? -1) - (a.estimate?.crit ?? -1));
+  return { wornStats: worn, weapons: list.slice(0, limit), note: 'Оценка удара по статам оружия + надетой брони и экипировки, без скиллов, питомца, силы аксессуаров, зелий и способностей. critChanceFromGear — Crit Chance только от оружия и надетых вещей, без базового, скиллов и аксессуаров: настоящий шанс крита выше. У лука это урон одной стрелы. Оружие мага бьёт способностью — его урон смотри в class_gear. Подходит, чтобы сравнить оружие одного вида между собой.' };
 }

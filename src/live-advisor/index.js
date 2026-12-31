@@ -11,6 +11,7 @@ import { makeToolHandlers } from './lib/tools.js';
 import { Budget, costOf, PRICING } from './lib/budget.js';
 import { MIN, dayKey } from './lib/util.js';
 import { linkItems } from './lib/links.js';
+import { auditAnswer } from './lib/check.js';
 import { timeUse, timeUseLines } from './lib/insights.js';
 import { normalizeGoal, goalProgress, goalLines } from './lib/goals.js';
 import { tx } from '../../i18n/msg.js';
@@ -25,6 +26,10 @@ const DIAG_KINDS = new Set(['start', 'level', 'slayer', 'dungeon', 'coins', 'mp'
 export const DIAG_TRIGGER = { minScore: 4, minIntervalMs: 3 * 60 * MIN, urgentScore: 10, urgentIntervalMs: 60 * MIN };
 // Раз в сутки разбор обновляется и без крупных событий, если хоть что-то сдвинулось
 const DIAG_STALE_MS = 24 * 60 * MIN;
+// Чат помнит только текущую беседу: старые ответы (до правок советчика) не тянутся в новые вопросы
+const CHAT_MEMORY_MS = 30 * MIN;
+// Автоподсказка выключена до переделки (28.12.2026): 6 из 8 разборов повторяли ложный вывод
+const DIAG_OFF = 'Разбор профиля на переделке: пока работает только чат.';
 
 /**
  * @typedef {Object} LiveAdvisorOptions
@@ -36,6 +41,7 @@ const DIAG_STALE_MS = 24 * 60 * MIN;
  * @property {string} [tz]            часовой пояс для дат и суток бюджета
  * @property {string} [dataDir]       куда сохранять состояние (live-advisor.json)
  * @property {number} [friendDailyUsd] дневной лимит на чат для каждого друга (внутри общего), по умолчанию 0.05
+ * @property {boolean} [diagnosis]   автоподсказка (разбор профиля на «Обзоре» и у друзей); по умолчанию выключена до переделки, работает чат
  * @property {Partial<import('./lib/watcher.js').TriggerSettings>} [trigger]
  * @property {() => number} [clock]
  * @property {{ priceOf?, priceTrend?, priceInfo?, itemName?, getItemRu?, searchItems?, pricesRaw? }} [deps]
@@ -97,6 +103,7 @@ export function createLiveAdvisor(opts = {}) {
     enabled: true,
     model: opts.model || 'claude-haiku-5-5',
     deepModel: opts.deepModel || 'claude-sonnet-5-5',
+    diagnosis: opts.diagnosis ?? false,
     ...(saved.settings || {}),
     // Пороги прежнего советчика (каждые 15 минут) из файла не берём: у диагноза свои
     trigger: { ...DIAG_TRIGGER, ...(opts.trigger || {}) },
@@ -194,7 +201,8 @@ export function createLiveAdvisor(opts = {}) {
   const goalBlock = (key, member) => { const gp = goalProgress(goalOf(key), member); return gp ? tx`\n\n# Цель игрока\n${goalLines(gp).join('\n')}` : ''; };
   const calendar = () => { try { return deps.calendar?.() || null; } catch { return null; } }; // мэр и события (server/calendar)
   const snapOpt = () => ({ priceOf: deps.priceOf, now: clock(), calendar: calendar() });
-  const digestOpt = (extra = {}) => ({ ...extra, now: clock(), tz: opts.tz, priceOf: deps.priceOf, priceTrend: deps.priceTrend, itemName: deps.itemName, calendar: calendar() });
+  const catalog = () => { try { return deps.catalog?.() || null; } catch { return null; } }; // справочник: роли оружия в сводке
+  const digestOpt = (extra = {}) => ({ ...extra, now: clock(), tz: opts.tz, priceOf: deps.priceOf, priceTrend: deps.priceTrend, itemName: deps.itemName, calendar: calendar(), catalog: catalog() });
 
   function save() {
     if (!file) return;
@@ -230,6 +238,7 @@ export function createLiveAdvisor(opts = {}) {
     if (!decision.call && score > 0 && st.lastCallAt && now - st.lastCallAt >= DIAG_STALE_MS) decision = { call: true, reason: 'прошли сутки с прошлого разбора' };
     if (decision.call && !settings.enabled) decision = { call: false, reason: 'советчик выключен в настройках' };
     if (decision.call && !hasAi()) decision = { call: false, reason: 'нет ключа ANTHROPIC_API_KEY: работает только бесплатный слой' };
+    if (decision.call && !settings.diagnosis) decision = { call: false, reason: 'разбор профиля на переделке' };
     if (decision.call && !budget.canSpend('auto', now)) decision = { call: false, reason: 'дневной лимит на автосоветы исчерпан (остаток оставлен для чата)' };
     st.lastCheck = { at: now, score, events, ...decision, snapshot: cur };
     bus.emit('check', st.lastCheck);
@@ -306,6 +315,7 @@ export function createLiveAdvisor(opts = {}) {
     if (!key) return 'нет профиля';
     if (!hasAi()) return 'нет ключа ANTHROPIC_API_KEY';
     if (!settings.enabled) return 'советчик выключен';
+    if (!settings.diagnosis) return 'разбор профиля на переделке';
     const now = clock();
     const prev = st.viewAdvice.get(key);
     if (prev && now - prev.at < VIEW_STALE_MS && (prev.en || (prev.lang || 'ru') === lang)) return 'совет свежий';
@@ -334,6 +344,7 @@ export function createLiveAdvisor(opts = {}) {
     /** Кнопка «Обновить совет» на чужом профиле */
     async refreshViewAdvice(view, user, lang = 'ru') {
       if (!view?.member) throw new Error('Профиль ещё не загружен');
+      if (!settings.diagnosis) throw new Error(DIAG_OFF);
       if (!hasAi()) throw new Error('Нет ключа ANTHROPIC_API_KEY в .env');
       const now = clock();
       if (!budget.canSpend('chat', now)) throw new Error('Дневной лимит исчерпан');
@@ -359,6 +370,7 @@ export function createLiveAdvisor(opts = {}) {
     /** Кнопка «Обновить совет» (тратит токены, но в пределах лимита) */
     async refreshAdvice() {
       if (!st.member) throw new Error('Профиль ещё не загружен');
+      if (!settings.diagnosis) throw new Error(DIAG_OFF);
       if (!budget.canSpend('chat', clock())) throw new Error('Дневной лимит исчерпан');
       const chk = check();
       return runAdvice({ ...chk, snapshot: chk.snapshot }, { force: true });
@@ -416,14 +428,18 @@ export function createLiveAdvisor(opts = {}) {
         const h = view
           ? makeToolHandlers({ ...deps, getAnalysis: () => view.analysis, getMember: () => view.member, ...(view.self ? { setGoal: goalSetter(vkey, view.member) } : {}) })
           : (uk ? handlers : ownerHandlers);
-        const history = st.chat.filter(e => (e.who || null) === who && (e.user || null) === uk);
+        // История — только эта беседа (последние 30 минут), без отказов на попытки подменить правила
+        const history = st.chat.filter(e => (e.who || null) === who && (e.user || null) === uk && !e.blocked && now - (e.at || 0) <= CHAT_MEMORY_MS);
         const t0 = Date.now();
-        // Haiku думает мало (effort low) и делает не больше 2 раундов инструментов: ответ за секунды. «Подробнее» глубже.
+        // Haiku думает на effort medium и делает до 3 раундов инструментов: факты берёт из справочника, а не из памяти.
+        // Ответ проверяется по данным сайта (check.js) и при ошибках один раз переписывается. «Подробнее» — Sonnet.
         // Пока идёт ответ, владелец может удалить или переименовать друга: запись должна пойти за ником
         const rec = { uk, gone: false };
         pendingAsks.add(rec);
+        const about = view ? { member: view.member, analysis: view.analysis } : { member: st.member, analysis: st.analysis };
+        const check = text => auditAnswer(text, { deps, ...about });
         let r;
-        try { r = await askChat(c, { model, digest: digestG, history, question: q, handlers: h, effort: o.deep ? 'medium' : 'low', maxToolRounds: o.deep ? 3 : 2, maxTokens: o.deep ? 2000 : 1200, onEvent: o.onEvent, lang: o.lang === 'en' ? 'en' : 'ru' }); } finally { pendingAsks.delete(rec); }
+        try { r = await askChat(c, { model, digest: digestG, history, question: q, handlers: h, effort: 'medium', maxToolRounds: 3, maxTokens: 2500, onEvent: o.onEvent, lang: o.lang === 'en' ? 'en' : 'ru', check }); } finally { pendingAsks.delete(rec); }
         const ms = Date.now() - t0;
         const usd = budget.record('chat', r.usage, model, now);
         if (rec.gone) {
@@ -437,7 +453,7 @@ export function createLiveAdvisor(opts = {}) {
         if (r.empty) { save(); const err = new Error(r.error); err.retry = true; err.empty = true; throw err; }
         done();
         console.log(`[live-advisor] чат: ${r.model}, ${(ms / 1000).toFixed(1)} с, инструменты: ${r.toolCalls.map(t => t.name).join(', ') || 'нет'}, $${Number(usd || 0).toFixed(4)}`);
-        const entry = { at: now, q, a: linkItems(r.answer, deps), model: r.model, usd, ms, tools: r.toolCalls.map(t => t.name), ...(who ? { who } : {}), ...(uk ? { user: uk } : {}), ...(r.error ? { error: r.error } : {}) };
+        const entry = { at: now, q, a: linkItems(r.answer, deps), model: r.model, usd, ms, tools: r.toolCalls.map(t => t.name), ...(who ? { who } : {}), ...(uk ? { user: uk } : {}), ...(r.audit ? { audit: r.audit } : {}), ...(r.error ? { error: r.error } : {}) };
         st.chat.push(entry);
         st.chat = st.chat.slice(-90);
         save();
@@ -491,7 +507,7 @@ export function createLiveAdvisor(opts = {}) {
     /** Часть состояния про открытый чужой профиль: его совет, готовится ли новый, почему не делается сам */
     viewState(view, user) {
       const key = viewKeyOf(view);
-      const advice = st.viewAdvice.get(key) || null;
+      const advice = settings.diagnosis ? st.viewAdvice.get(key) || null : null;
       return {
         advice, adviceHistory: [], adviceFor: whoOf(view), viewSelf: !!view.self, coopMate: !!view.coopMate,
         goal: goalProgress(goalOf(key), view.member), canGoal: !!view.self,
@@ -503,6 +519,7 @@ export function createLiveAdvisor(opts = {}) {
     /** Настройки с сайта: { enabled, dailyUsd, model, deepModel, minIntervalMin, minScore } */
     setSettings(p = {}) {
       if (typeof p.enabled === 'boolean') settings.enabled = p.enabled;
+      if (typeof p.diagnosis === 'boolean') settings.diagnosis = p.diagnosis;
       if (p.dailyUsd != null) budget.dailyUsd = Math.max(0, Math.min(10, Number(p.dailyUsd) || 0));
       if (p.model && PRICING[p.model]) settings.model = p.model;
       if (p.deepModel && PRICING[p.deepModel]) settings.deepModel = p.deepModel;
@@ -528,7 +545,7 @@ export function createLiveAdvisor(opts = {}) {
         const spent = spentBy(uk, now), limit = limitOf(user);
         const limitQ = user?.dailyQuestions ?? askLimits.friend;
         return {
-          mode: !hasAi() ? 'free' : settings.enabled ? 'live' : 'off', friend: true,
+          mode: !hasAi() ? 'free' : settings.enabled ? 'live' : 'off', friend: true, diagnosis: !!settings.diagnosis,
           questions: { limit: limitQ, left: Math.max(0, limitQ - asksBy(uk, now)) },
           model: settings.model, deepModel: settings.deepModel,
           advice: null, adviceHistory: [], pending: null,
@@ -541,11 +558,12 @@ export function createLiveAdvisor(opts = {}) {
       }
       return {
         mode: !hasAi() ? 'free' : settings.enabled ? 'live' : 'off',
+        diagnosis: !!settings.diagnosis, // false — разбор профиля скрыт до переделки, сайт показывает только чат
         model: settings.model, deepModel: settings.deepModel,
         trigger: { minScore: settings.trigger.minScore, minIntervalMin: Math.round(settings.trigger.minIntervalMs / MIN) },
-        advice: st.advice,
+        advice: settings.diagnosis ? st.advice : null,
         goal: st.member ? goalProgress(goalOf(ownKey()), st.member) : null, canGoal: true,
-        adviceHistory: st.adviceHistory.slice(0, 10).map(a => ({ at: a.at, headline: a.headline, usd: a.usd, ...(a.en?.headline ? { en: { headline: a.en.headline } } : {}) })),
+        adviceHistory: settings.diagnosis ? st.adviceHistory.slice(0, 10).map(a => ({ at: a.at, headline: a.headline, usd: a.usd, ...(a.en?.headline ? { en: { headline: a.en.headline } } : {}) })) : [],
         pending: lc ? { at: lc.at, score: +lc.score.toFixed(1), reason: lc.reason, events: lc.events.map(e => e.text) } : null,
         chat: st.chat.filter(e => !e.user).slice(-20),
         budget: budget.summary(clock()),

@@ -309,10 +309,10 @@ export async function parseMember(profile, uuid, extra = {}) {
   const pd = m.player_data || {};
   const xp = pd.experience || {};
 
-  const farmingCap = 50 + (g(m, 'jacobs_contest.perks.farming_level_cap', 0));
+  const farmingCap = CAP_RAISE.farming.base + (g(m, 'jacobs_contest.perks.farming_level_cap', 0));
   const tamingSacrificedTypes = g(m, 'pets_data.pet_care.pet_types_sacrificed', []);
   const tamingSacrificed = tamingSacrificedTypes.length;
-  const tamingCap = 50 + Math.min(10, tamingSacrificed);
+  const tamingCap = CAP_RAISE.taming.base + Math.min(CAP_RAISE.taming.max - CAP_RAISE.taming.base, tamingSacrificed);
 
   const skills = {};
   for (const key of Object.keys(SKILLS)) {

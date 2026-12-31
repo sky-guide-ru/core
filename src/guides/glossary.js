@@ -122,7 +122,8 @@ export const GLOSSARY = {
   },
   witherborn: {
     names: ['Witherborn'], kind: 'mech', title: 'Witherborn',
-    text: 'Бонус полного сета брони Wither (Necron\'s, Storm\'s, Goldor\'s, Maxor\'s, Wither). Каждые несколько секунд выпускает черепа-скелеты, которые бьют мобов, и даёт Wither-статы. Семейства Wither можно смешивать: бонус общий.',
+    // вики: Necron's Armor, Maxor's Armor, Wither Armor — full set bonus Witherborn (сверено 28.12.2026). Можно ли смешивать семейства, вики не пишет
+    text: 'Бонус полного сета Necron\'s, Storm\'s, Goldor\'s, Maxor\'s Armor и Wither Armor: раз в 30 секунд появляется один Wither (больше одного не бывает), он летит к ближайшим врагам и взрывается на них.',
     how: ['Части падают из сундуков F7/M7, улучшаются звёздами за эссенцию Wither.'],
     items: ['POWER_WITHER_CHESTPLATE', 'ESSENCE_WITHER'],
   },
@@ -526,3 +527,28 @@ export const GLOSSARY = {
   fishing_outpost: { names: ['Fishing Outpost', 'Fisherman’s Hut', 'Fisherman\'s Hut'], kind: 'place', title: 'Fishing Outpost', warp: 'hub', text: 'Место у воды в Hub, где начинают рыбачить: Fishing Merchant продаёт наживку и Angler Armor, Captain Baha возит на корабле в Backwater Bayou и Lotus Atoll. Прежнее название — Fisherman\'s Hut.' },
   plhlegblast_pool: { names: ['Plhlegblast Pool'], kind: 'place', title: 'Plhlegblast Pool', text: 'Особый лавовый пруд на Crimson Isle (за водопадом Blazing Volcano), где ловится Plhlegblast.' },
 };
+
+// Окончание после названия в запросе: множественное число и падежи («Archers», «Berserker», «маги», «магов»), дальше — не буква
+const WORD_END = /^(?:s|es|er|ers|и|ы|а|у|е|ом|ов|ам|ами|ах)?(?![\p{L}\p{N}])/u;
+
+/**
+ * Статьи словаря по запросу (русскому или английскому): точное название → начало → вхождение. Общая для коннектора (/mcp, mechanic)
+ * и чата советчика: одна и та же статья, а не два разных поиска.
+ * @returns {{ key: string, g: Object }[]}
+ */
+export function glossaryHits(query, { limit = 4 } = {}) {
+  const q = String(query || '').trim().toLowerCase();
+  if (q.length < 2) return [];
+  return Object.entries(GLOSSARY).map(([key, g]) => {
+    const names = [g.title, ...(g.names || []), key].filter(Boolean).map(x => String(x).toLowerCase());
+    // запрос начинается с названия — целым словом или с окончанием: «Mage class», «Archers», «маги» — про классы, «Магическая сила» — не про «Маг»
+    // короткий запрос — сокращение («AP», «CC», «MP»): только целое название, а 3 буквы — ещё и начало, но не кусок внутри слова
+    const score = names.some(x => x === q) ? 0 : q.length < 3 ? 9 : names.some(x => x.startsWith(q) || (q.startsWith(x) && WORD_END.test(q.slice(x.length)))) ? 1 : q.length > 3 && names.some(x => x.includes(q)) ? 2 : 9;
+    return { key, g, score };
+  }).filter(x => x.score < 9).sort((x, y) => x.score - y.score).slice(0, limit).map(({ key, g }) => ({ key, g }));
+}
+
+/** Статья словаря текстом: заголовок с видом, объяснение, шаги, warp и предметы */
+export function glossaryText({ key, g }) {
+  return [`## ${g.title || g.names?.[0] || key} (${g.kind || 'mech'})`, g.text, ...(g.how || []).map(x => `- ${x}`), g.warp ? `Warp: ${g.warp}` : '', g.items?.length ? `Предметы: ${g.items.join(', ')}` : ''].filter(Boolean).join('\n');
+}
