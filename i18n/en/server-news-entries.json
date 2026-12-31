@@ -1051,5 +1051,7 @@
  "Живая лента и графики роста есть только у аккаунтов сайта с паролем, вход через Discord их не даёт.": "The live feed and growth charts are available only for site accounts with a password; Discord sign-in does not include them.",
  "King Talisman: с кем осталось поговорить": "King Talisman: which Kings are left",
  "В карточке King Talisman в [вики](wiki) отмечаются короли, с которыми уже был разговор.": "The King Talisman card in the [wiki](wiki) lets you tick the Kings you have already spoken to.",
- "Там же — кто король сейчас, когда придёт следующий нужный и где стоит Royal Palace.": "It also shows who is King now, when the next one you need comes, and where the Royal Palace is."
+ "Там же — кто король сейчас, когда придёт следующий нужный и где стоит Royal Palace.": "It also shows who is King now, when the next one you need comes, and where the Royal Palace is.",
+ "Редкость питомцев для George точнее": "Clearer pet rarity for George",
+ "Для Enderman и Rift Ferret в списке George больше не пишется «или выше»: редкости выше нет.": "Enderman and Rift Ferret in George's list no longer say “or higher”: there is no higher rarity."
 }

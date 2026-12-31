@@ -399,7 +399,8 @@ export function build(m, ctx) {
       kind: 'checklist', news: 'george', title: tx`Кап Taming ${cap} → ${TAMING_MAX_CAP}: питомцы для George`,
       note: tx`${plan.text.intro} ${plan.text.note}`,
       items: [...(m.tamingSacrificedTypes || []).map(t => ({ text: tx`${petLabel(ctx, { type: t, tier: 'EPIC' })}`, done: true })),
-        ...plan.candidates.map(c => ({ text: tx`${petLabel(ctx, { type: c.type, tier: c.minTier })} (${RARITY_NAME[RARITY.indexOf(c.minTier)]} или выше)`, done: false, item: c.id,
+        ...plan.candidates.map(c => ({ text: c.exact ? tx`${petLabel(ctx, { type: c.type, tier: c.minTier })} (${RARITY_NAME[RARITY.indexOf(c.minTier)]})`
+          : tx`${petLabel(ctx, { type: c.type, tier: c.minTier })} (${RARITY_NAME[RARITY.indexOf(c.minTier)]} или выше)`, done: false, item: c.id,
           hint: c.owned ? 'уже есть у тебя' : c.closed ? 'в этом режиме не добыть' : market && c.cost ? tx`от ${short(c.cost)}` : undefined }))],
     });
   }
