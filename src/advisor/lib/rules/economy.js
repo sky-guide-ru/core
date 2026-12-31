@@ -434,7 +434,11 @@ export function petRules(ctx, add) {
     const plan = tamingCapPlan({ tamingCap: m.tamingCap || 50, sacrificed: m.tamingSacrificedTypes || [], pets: m.pets || [], price: ctx.price, gameMode: m.gameMode, cat });
     const reach = plan.reach ?? plan.left;
     const george = npcMenu('GEORGE_NPC', m.gameMode, cat);
-    const line = c => ru`${title(c.type)} (${PET_TIER_RU[RARITIES.indexOf(c.minTier)]} или выше)${c.owned ? ' — уже есть у тебя' : c.closed ? ru` — в режиме ${ctx.mode.label} не добыть` : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
+    const line = c => {
+      const rarity = PET_TIER_RU[RARITIES.indexOf(c.minTier)];
+      const need = c.exact ? rarity : ru`${rarity} или выше`;
+      return ru`${title(c.type)} (${need})${c.owned ? ' — уже есть у тебя' : c.closed ? ru` — в режиме ${ctx.mode.label} не добыть` : ctx.market && c.cost ? tx`, ~${fmtCoins(c.cost)}` : ''}`;
+    };
     if (reach > 0) add({
       // Сдать 10 питомцев — дорого; пока Taming далеко от капа, это последнее, о чём стоит думать
       id: 'pets-taming-cap', cat: 'Питомцы', priority: (m.skills?.taming?.level || 0) >= (m.tamingCap || 50) - 5 ? 66 : 15, effort: 'монеты',

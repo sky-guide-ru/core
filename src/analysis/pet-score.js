@@ -134,6 +134,18 @@ export const TAMING_PETS = [
 ];
 
 /**
+ * Нужная George редкость — высшая у этого питомца: тогда «или выше» не пишется. По справочнику: нет той же
+ * записи редкостью выше и нет улучшения дальше (Frost Wisp → Glacial Wisp — другая запись, ребро upgrades_to).
+ * Без справочника высшей считается только Mythic.
+ */
+function topRarity(type, min, cat) {
+  if (min >= RARITIES.length - 1) return true;
+  if (!cat?.items?.[`${type};${min}`]) return false;
+  if (RARITIES.slice(min + 1).some((_, k) => cat.items[`${type};${min + 1 + k}`])) return false;
+  return !(cat.edges || []).some(e => e.type === 'upgrades_to' && e.from === `item:${type};${min}`);
+}
+
+/**
  * Кап Taming: какие питомцы из списка George ещё не сданы, какая редкость нужна и сколько стоит самый
  * дешёвый подходящий. Если такой питомец уже есть в меню питомцев — отмечаем (можно сдать своего).
  */
@@ -155,7 +167,7 @@ export function tamingCapPlan({ tamingCap = TAMING_BASE_CAP, sacrificed = [], pe
     const known = cat?.items ? RARITIES.slice(min).map((_, k) => tx`${type};${min + k}`).filter(id => cat.items[id]) : [];
     const closed = !own && known.length > 0 && known.every(shut);
     candidates.push({
-      type, minTier: RARITIES[min],
+      type, minTier: RARITIES[min], exact: topRarity(type, min, cat),
       id: best?.id || tx`${type};${min}`, tier: best?.tier || RARITIES[min], cost: best?.cost || 0,
       owned: own ? { tier: own.tier, level: own.level } : null,
       ...(closed ? { closed: true } : {}),

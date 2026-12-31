@@ -54,6 +54,19 @@ test('кап Taming: Legendary Enderman не подходит — нужен Myt
   assert.equal(t.candidates[0].owned, null);
 });
 
+test('кап Taming: exact — нужная редкость высшая у питомца («или выше» не пишется)', () => {
+  const item = id => [id, {}];
+  const cat = {
+    items: Object.fromEntries(['ENDERMAN;4', 'ENDERMAN;5', 'BLACK_CAT;4', 'BLACK_CAT;5', 'RIFT_FERRET;3', 'FROST_WISP;2', 'GLACIAL_WISP;3'].map(item)),
+    edges: [{ type: 'upgrades_to', from: 'item:FROST_WISP;2', to: 'item:GLACIAL_WISP;3' }],
+  };
+  const exact = c => Object.fromEntries(tamingCapPlan({ cat: c }).candidates.map(x => [x.type, x.exact]));
+  const e = exact(cat);
+  assert.deepEqual([e.ENDERMAN, e.RIFT_FERRET, e.BLACK_CAT, e.FROST_WISP], [true, true, false, false]);
+  assert.equal(exact(undefined).ENDERMAN, true, 'без справочника высшая только Mythic');
+  assert.equal(exact(undefined).RIFT_FERRET, false);
+});
+
 test('сводка для страницы: план до порога и почти прокачанные питомцы', () => {
   const s = petScoreSummary({ pets: [pet('BEE', 'LEGENDARY', 95), pet('BAT', 'LEGENDARY')], tamingCap: 60, tamingSacrificedTypes: [], extras: { leveling: { petScore: 10 } } },
     { petIds: ['WOLF;4'], price: () => 1e6, name: id => id });

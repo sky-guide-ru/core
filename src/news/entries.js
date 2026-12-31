@@ -14,6 +14,12 @@
 
 export const NEWS = [
   {
+    id: '2026-12-31-george', date: '2026-12-31', kind: 'fix', title: 'Редкость питомцев для George точнее',
+    items: [
+      'Для Enderman и Rift Ferret в списке George больше не пишется «или выше»: редкости выше нет.',
+    ],
+  },
+  {
     id: '2026-12-28-kings', date: '2026-12-28', kind: 'new', title: 'King Talisman: с кем осталось поговорить',
     items: [
       'В карточке King Talisman в [вики](wiki) отмечаются короли, с которыми уже был разговор.',
